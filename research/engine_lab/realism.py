@@ -93,7 +93,8 @@ def sim_races(R, seed=5):
     from gallop100 import AGE_K
     db = sqlite3.connect(f"file:{os.path.join(os.path.dirname(HERE), 'encyclopedia', 'gallop100.db')}?mode=ro", uri=True)
     rng = np.random.default_rng(seed)
-    keys = db.execute("SELECT season, week, race FROM races ORDER BY RANDOM() LIMIT ?", (R,)).fetchall()
+    keys = db.execute("SELECT season, week, race FROM races ORDER BY season, week, race").fetchall()
+    keys = [keys[i] for i in rng.choice(len(keys), R, replace=False)]      # the same races every run: two runs differ only by the sim change
     cols = ", ".join("h." + s for s in gallop.STATS)
     st = np.array([[[*row[:-1]] for row in db.execute(f"SELECT {cols}, s.age FROM starts s JOIN horses h ON h.id = s.id WHERE s.season=? AND s.week=? AND s.race=? ORDER BY s.post", k)]
                    for k in keys], float)

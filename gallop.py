@@ -39,13 +39,16 @@ CFG = {   # everything inferred rather than read from the code, and the rank rul
     "parked_cost": 0.3,         # extra drain racing off the rail with no cover (first-over, three wide)
     "wide_cost": 0.0025,        # ground lost per lane out, as a share of speed (a lane is 4 m a mile of extra turn)
     "lat_rate": 0.015,          # metres a frame a horse moves sideways: a lane in a second and a half
-    "pull_margin": 50,          # in the drive a held driver pulls when its target pace beats the horse ahead by this (km/h x100)
-    "pull_p": 0.02,             # per frame, once it wants to: about two seconds' patience
+    "pull_margin": -200,        # in the drive a held driver pulls unless the horse ahead is going this much better (km/h x100): nearly always, so the stretch fans
+    "pull_p": 0.2,              # per frame, once it wants to: a fraction of a second's patience
     # the trip plan (ours): each driver decides its race once, at the gate, and only acts on it at set points. Nobody reconsiders every frame
     "leavers": (2, 4),          # how many drivers leave for the front, drawn a race (low, high exclusive): the quickest off the gate, with some luck. The rest take back
     "take_back": (300, 150),    # the ask a horse caught wide takes back to: this, and this much more a lane out, so the field files in by post instead of easing abreast
     "move_m": (600, 1300),      # each driver draws the point where it makes its move (metres), earlier for the brave; past the 3/4 means it waits for the drive
     "move_courage": 4,          # metres earlier a point of Courage over 60
+    "move_class": 10,           # metres earlier a point of class (Speed and Staying, over the field's average): the driver with the most horse goes first
+    "leave_class": 0,           # points of Breaking a point of class is worth in deciding who leaves
+    "brush_before_m": 600,        # a driver whose move comes before this point goes on to the lead and the leader lets it go; later movers sit first-over
     "move_min_ahead": 3,        # a driver with fewer horses than this ahead has its trip already and sits
     "first_over_m": 2.0,        # a mover with nobody ahead of it outside goes up to this far behind the leader and sits at its wheel
     "draft_speed": 0.02,        # cover also tows: a covered horse covers this share more ground at the same effort, so the back of the field hangs on
@@ -55,7 +58,10 @@ CFG = {   # everything inferred rather than read from the code, and the rank rul
     "lead_push": -250,          # the leader's ask once the leave is over (the take-back is ease_push; at equal asks wide horses never drop back)
     # what each stat does beyond the game's formulas, all ours: at a mile the game's own numbers left most of them dead
     "rebase_share": 0.62,       # at the drive the reserve is cut to this share of itself (+2500 a metre behind): the game cut everyone to one level, 650k, which erased Power and every cost paid earlier
-    "exhaust": 0.06,            # share of the drain table lost a frame with the stamina pool empty (the game: 0.05), x (130-Tenacity)/70: Tenacity also sets this in the game (FUN_004d2368)
+    "rebase_gap": 25,           # ...plus this x100 a metre behind the leader at the drive: what a closer has left for sitting back
+    "exhaust": 0.015,           # share of the drain table lost a frame with the stamina pool empty (the game: 0.05), x (130-Tenacity)/70: Tenacity also sets this in the game (FUN_004d2368)
+    "pool_carry": 0.15,         # at the drive the reserve gains this x the stamina pool still unspent: Stamina and a covered trip are paid out in the stretch, not only docked when the pool runs dry
+    "ten_drain": 4,             # the last of the reserve (under 250k) drains this share faster a 100 points of Tenacity under 80: how long a tiring horse holds its speed
     "spurt_scale": 0.8,         # the driver's estimate of how far the reserve lasts, as a share of the sum (the game: 0.8); more goes earlier and runs the tank lower
     "duel_scale": 6.0,          # the game's Fierce duel (14.7) on the pace limit in the drive: nearest rival within 19.5 m
     "step_div": 5,              # effort step Response/this + 1 (the game: 5)
@@ -110,7 +116,7 @@ def run(stats, dist=MILE, rng=None, apt=None, record=False):
     apt_off = np.asarray(CFG["apt_offset"][row], float)[3 - (np.full((R, n), 3) if apt is None else np.asarray(apt))]
     drain_a = lerp(DRAIN_A, st[..., STAY]) * (1 + (70 - st[..., FIERCE]) / 5000)
     drain_b = lerp(DRAIN_B, st[..., STAY]) * (1 + (70 - st[..., FIERCE]) / 5000)
-    drain_c = lerp(DRAIN_C, st[..., TEN])
+    drain_c = lerp(DRAIN_C, st[..., TEN]) * np.maximum(0.2, 1 + CFG["ten_drain"] * (80 - st[..., TEN]) / 100)
     fierce_k = 1 + (70 - st[..., FIERCE]) / 5000
     accel = 2 * (A0 - 12000 * (198 - st[..., BRK] - st[..., RESP]) / 2)              # the game's player formula: its CPU horses read Breaking alone, which left Response dead
     step_brk, step_resp = st[..., BRK] // 5 + 1, st[..., RESP] // CFG["step_div"] + 1
@@ -121,8 +127,10 @@ def run(stats, dist=MILE, rng=None, apt=None, record=False):
     mps10 = lambda p: p / 100 * 1000 / 3600 / 10
 
     # the trip plan, drawn once: who leaves for the front, and where each driver means to pull
-    leaver = (-(st[..., BRK] + rng.normal(0, 8, (R, n)))).argsort(1).argsort(1) < rng.integers(*CFG["leavers"], (R, 1))
-    move_at = rng.uniform(*CFG["move_m"], (R, n)) - CFG["move_courage"] * (st[..., COUR] - 60)
+    cls = (st[..., SPD] + st[..., STAY]) / 2; cls = cls - cls.mean(1, keepdims=True)    # how much horse the driver knows it has, against this field
+    leaver = (-(st[..., BRK] + CFG["leave_class"] * cls + rng.normal(0, 8, (R, n)))).argsort(1).argsort(1) < rng.integers(*CFG["leavers"], (R, 1))
+    move_at = rng.uniform(*CFG["move_m"], (R, n)) - CFG["move_courage"] * (st[..., COUR] - 60) - CFG["move_class"] * cls
+    brush = move_at < CFG["brush_before_m"]                       # an early mover is going for the front, not for a seat at the leader's wheel
     leave = 30 * rng.integers(0, (st[..., BRK] // 6 + 1).astype(int), endpoint=False)      # FUN_00483de8 (Breaking)
     v = np.where(CFG["start_pace"] > 0, CFG["start_pace"] * std + leave, 3500 + leave)      # a running start behind the gate, or the game's standing one
     E = 25 * v * v
@@ -167,11 +175,11 @@ def run(stats, dist=MILE, rng=None, apt=None, record=False):
         # driver's push (FUN_00476be0): keep up with the leader, everything once the spurt is on
         # with a horse ahead in the lane a driver keeps to its wheel (a body and a little slack); with nobody ahead it
         # keeps within 9.75 m of the leader (14.6). From the end of the start zone, not the game's phase 1 at 300 m
-        slack = np.where(np.isfinite(gap_ahead), gap_ahead - BODY > CFG["follow_slack"], gap > np.where(pulled, CFG["first_over_m"], 9.75))
+        slack = np.where(np.isfinite(gap_ahead), gap_ahead - BODY > CFG["follow_slack"], gap > np.where(pulled, np.where(brush, -np.inf, CFG["first_over_m"]), 9.75))
         leaving = prog < CFG["leave_m"]                                            # the leave: everyone asks for position, the quick-gaited ask hardest
         moving = np.abs(lat - tgt * LANE) > 1e-6                                     # mid-move a horse keeps going, or it holds up whoever is behind it for good
         stray = ~(leaving & leaver) & (phase < 5) & (lane >= 1) & ~pulled & ~moving             # wide without having pulled to pass: take back until there's a slot, cover or none
-        challenged = (prog == lead) & ~leaving & ((dp < 0) & (dp > -CFG["challenge_m"]) & ~same & live[:, None, :]).any(2)   # a horse at the leader's wheel outside: the leader answers instead of letting it by
+        challenged = (prog == lead) & ~leaving & ((dp < 0) & (dp > -CFG["challenge_m"]) & ~same & (live & ~(brush & pulled))[:, None, :]).any(2)   # a horse at the leader's wheel outside: the leader answers instead of letting it by (a brusher it lets go, and takes the pocket)
         more = (phase >= 5) | (~start & ~stray & (moving | (slack & (cover | pulled | (lane == 0)))) | challenged)
         less = ~more & stray
         push = np.clip(push + np.where(more, push_up, 0) - np.where(less, 120, 0), -800, 800)
@@ -219,7 +227,7 @@ def run(stats, dist=MILE, rng=None, apt=None, record=False):
         f = np.maximum(CFG["rating_drain"], np.where(Rs >= 500000, f_hi, (v >= max_avail - 100).astype(float)))
         reserve = reserve - (base * f * fierce_k + np.where(pool == 0, CFG["exhaust"] * base * (130 - st[..., TEN]) / 70, 0)) * mult
         rebase = ~spurted & (left < 800) & (phase >= 5)
-        reserve = np.where(rebase, np.minimum(reserve, np.clip(CFG["rebase_share"] * reserve + gap * 100 * 25, 0, 1500000)), reserve)
+        reserve = np.where(rebase, np.minimum(reserve, np.clip(CFG["rebase_share"] * reserve + gap * 100 * CFG["rebase_gap"] + CFG["pool_carry"] * pool, 0, 1500000)), reserve)
         spurted |= rebase
         reserve = np.maximum(0, reserve)
         # nobody runs through the horse ahead: a follower in the same lane is held to its back, and its pace with it
@@ -242,9 +250,9 @@ def run(stats, dist=MILE, rng=None, apt=None, record=False):
         want_in = settled & (lane > 0) & clear(lane - 1) & (~pulled | (prog == lead))   # a horse making its move stays out until it clears the leader or gives the move up
         # the move, by the plan: at its point a rail horse with horses to pass pulls out, first over or onto the back of the flow, and stays out.
         # In the drive anyone held with more to give goes round
-        plan = (phase < 5) & (lane == 0) & (prog > move_at) & (((dp > 0) & live[:, None, :]).sum(2) >= CFG["move_min_ahead"])
+        plan = (phase < 5) & (lane == 0) & (prog > move_at) & (((dp > 0) & live[:, None, :]).sum(2) >= np.where(brush, 1, CFG["move_min_ahead"]))
         fan = (phase >= 5) & held & (T > v_ahead + CFG["pull_margin"]) & (max_avail > v_ahead + CFG["pull_margin"]) & (lane < 4) & (rng.random((R, n)) < CFG["pull_p"] * (1 + CFG["courage_pull"] * (st[..., COUR] - 60) / 40) * (1 + CFG["resp_pull"] * (st[..., RESP] - 60) / 40))
-        want_out = settled & ~want_in & (plan | fan) & (pool > 0) & clear(lane + 1)
+        want_out = settled & ~want_in & ((plan & (pool > 0)) | fan) & clear(lane + 1)   # an empty horse makes no move, but in the drive everyone with a horse in its way looks for room
         tgt = np.where(want_in, lane - 1, np.where(want_out, lane + 1, tgt))
         pulled = (pulled | want_out) & ~want_in
         # the sideways step, held while a horse sits within a body ahead of where it would go, or close behind (that one eases)

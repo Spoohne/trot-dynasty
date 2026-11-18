@@ -57,12 +57,26 @@ def repair(story):
     hs = story["horses"]
     for h in hs:
         h["lane"] = [round(l) if abs(l - round(l)) < SNAP else l for l in h["lane"]]
-    for k in range(1, len(story["calls"])):
-        order = sorted(range(len(hs)), key=lambda i: hs[i]["behind"][k])
-        for a, i in enumerate(order):
-            for j in order[:a]:
-                if abs(hs[i]["lane"][k] - hs[j]["lane"][k]) < WIDE:
-                    hs[i]["behind"][k] = max(hs[i]["behind"][k], hs[j]["behind"][k] + BODY)
+    mid = lambda h, k, key: (h[key][k] + h[key][k + 1]) / 2
+    for _ in range(4):
+        for k in range(1, len(story["calls"])):
+            order = sorted(range(len(hs)), key=lambda i: hs[i]["behind"][k])
+            for a, i in enumerate(order):
+                for j in order[:a]:
+                    if abs(hs[i]["lane"][k] - hs[j]["lane"][k]) < WIDE:
+                        hs[i]["behind"][k] = max(hs[i]["behind"][k], hs[j]["behind"][k] + BODY)
+        # between calls the viewer draws straight lines: two horses that only meet there (one crossing lanes, or passing
+        # where the other sits) are parted by easing the trailing one back at both calls, then the calls are checked again
+        moved = False
+        for k in range(1, len(story["calls"]) - 1):
+            order = sorted(range(len(hs)), key=lambda i: mid(hs[i], k, "behind"))
+            for a, i in enumerate(order):
+                for j in order[:a]:
+                    short = BODY - (mid(hs[i], k, "behind") - mid(hs[j], k, "behind"))
+                    if short > 0.02 and abs(mid(hs[i], k, "lane") - mid(hs[j], k, "lane")) < WIDE:
+                        hs[i]["behind"][k] += short; hs[i]["behind"][k + 1] += short; moved = True
+        if not moved:
+            break
     return story
 
 

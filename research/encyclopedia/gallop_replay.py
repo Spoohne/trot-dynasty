@@ -27,6 +27,7 @@ LANE = 0.65              # metres: the sim's lane step; the viewer draws a lane 
 LEVELS = {0: "Bottom class", 1: "Low class", 2: "Middle class", 3: "High class", 4: "Top class"}
 CALL_S = 0.5             # seconds between calls in the story: fine enough that interpolation never draws one horse through another
 QUARTER = gallop.MILE / 4
+EASE = 8                 # calls (4 s) over which a late pass is brought forward to the winner's wire
 
 
 def fmt(t):
@@ -73,17 +74,15 @@ def record(db, key):
     at = lambda t: min(len(frames) - 1, int(round(t / scale)))
     quarters = [0.0] + [round(float(np.argmax(lead >= q * QUARTER) * scale), 1) for q in (1, 2, 3)] + [round(final, 1)]
     win = int(np.argmin(times))
-    # the last call is the wire: where each horse was as the winner crossed, kept in finishing order (a horse that passes
-    # another after the winner is home is drawn a nose ahead of it, not behind it)
-    wire = (lead[at(final)] - prog[at(final)]) / LENGTH
-    for i in np.argsort(place):
-        ahead = place == place[i] - 1
-        if ahead.any():
-            wire[i] = max(wire[i], wire[ahead][0] + 0.05)
+    # the last call is the wire: where the field was as the winner crossed, handed out in finishing order (a horse that passes
+    # another after the winner is home is eased into that horse's spot over the last EASE calls, so the order matches the result)
+    wire = np.empty(len(horses))
+    wire[np.argsort(place)] = np.maximum.accumulate(np.sort((lead[at(final)] - prog[at(final)]) / LENGTH) + 0.05 * np.arange(len(horses)))
+    shift = wire - (lead[at(final)] - prog[at(final)]) / LENGTH      # eased in over the last calls, never in one step
     out = []
     for i, h in enumerate(horses):
         out.append({"name": h["name"], "post": h["post"], "place": int(place[i]), "time": round(float(times[i]), 2),
-                    "behind": [round(float((lead[at(t)] - prog[at(t), i]) / LENGTH), 2) for t in calls[:-1]] + [round(float(wire[i]), 2)],
+                    "behind": [round(max(0.0, float((lead[at(t)] - prog[at(t), i]) / LENGTH + shift[i] * max(0, k - len(calls) + 1 + EASE) / EASE)), 2) for k, t in enumerate(calls)],
                     "lane": [round(float(lat[at(t), i] / LANE), 2) for t in calls],
                     "trip": f"post {h['post']}, rank {h['rank']}, blocked {blocked[i] / gallop.FPS * gallop.CFG['clock_scale']:.1f} s",
                     "coat": "bay", "rank": h["rank"]})
