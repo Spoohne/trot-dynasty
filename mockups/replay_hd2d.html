@@ -146,8 +146,57 @@
 .stage.acrossup #cv{filter:saturate(1.25) contrast(1.06) brightness(1.06);transition:filter .5s}.stage::before{content:'';position:absolute;left:0;right:0;top:18%;height:34%;pointer-events:none;opacity:0;transition:opacity .5s;z-index:0;background:radial-gradient(ellipse 70% 60% at 50% 70%,rgba(255,179,71,.22),rgba(232,163,58,.08) 55%,transparent 75%);mix-blend-mode:screen}.stage.acrossup::before{opacity:1}   /* the across shot: the barn lamps glowing along the far side */
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<link rel="stylesheet" href="/mock/brand/marquee/marquee.css?v=14"></head><body><div class="wrap">
-<div class="top"><h1>Replay</h1><span><a class="on" href="#">HD-2D</a><a id="flat" href="/mock/replay_pixel.html">2D</a></span></div>
+<link rel="stylesheet" href="/mock/brand/marquee/marquee.css?v=14"><style>
+/* Race broadcast */
+:root{--tote:#ffbf51;--glass:#071323e8}
+body{background:radial-gradient(ellipse at top,#172338 0,#090f1b 54%,#060a12);min-height:100vh}
+.wrap{max-width:min(1440px,calc(165vh - 135px));min-width:min(100%,920px)}
+.top{align-items:center;margin:0 0 12px}
+.top h1{font:bold 13px Arial;text-transform:uppercase;letter-spacing:.16em;color:#e6edf6}
+.top h1:before{content:"";display:inline-block;width:5px;height:12px;background:var(--tote);transform:skew(-18deg);margin:0 10px 0 2px;box-shadow:7px 0 #ab702b}
+.top a{font:bold 12px Arial;letter-spacing:.07em}
+.stage{border-color:#37465c;border-radius:9px;box-shadow:0 14px 48px #0006}
+#cv{filter:contrast(1.045) saturate(1.045)}
+#stage .lt2{right:auto;max-width:68%;top:2.8%;left:1.65%;transform:none;font-family:Arial,sans-serif;filter:drop-shadow(0 2px 4px #0006)}
+.lt2 .lb{background:linear-gradient(105deg,#0a182d,#122949f5);border:0;border-left:4px solid var(--tote);border-radius:3px;height:clamp(22px,2.85cqw,40px);box-shadow:none;width:fit-content;max-width:100%}
+.lt2 .ven,.lt2 .rn,.lt2 .rn b{font-size:clamp(12px,1.42cqw,24px);line-height:1;letter-spacing:.035em;text-shadow:none}
+.lt2 .ven{color:white;padding:0 1cqw;white-space:nowrap;min-width:0;overflow:hidden}
+.lt2 .sl,.lt2 .dt:empty{display:none}
+.lt2 .rn{padding:0 .9cqw;background:var(--tote);clip-path:none;transform:none;gap:.44em;color:#101d2d;flex:none}
+.lt2 .rn:after,.lt2 .rn:before{display:none}
+.lt2 .ls{align-items:center;gap:0;margin:0;width:fit-content;max-width:100%;background:#06111feb;border-radius:0 0 4px 4px;overflow:hidden}
+.lt2 #clk,.lt2 .sub,.lt2 .rp{border:0;clip-path:none;background:none;padding:.42em .7em;margin:0;white-space:nowrap;font:bold clamp(10px,1.05cqw,18px) Arial}
+.lt2 #clk{color:var(--tote);font-variant-numeric:tabular-nums;text-align:center;text-shadow:none}
+.lt2 .sub{overflow:hidden;text-overflow:ellipsis;color:#e2e9f4;border-left:1px solid #ffffff30}
+.lt2 .rp{color:#a4bbd4;font-size:clamp(8px,.77cqw,14px)}
+.stage .views{border-radius:5px;background:#08172cea;border:1px solid #ffffff25}
+.views button{font-weight:700}
+#stage #mm{background:#071322db;border-radius:6px}
+.bot{left:1.65%;right:1.65%;bottom:2.6%;gap:6px}
+#cap{background:linear-gradient(90deg,#091425f5,#091425cd);border-radius:2px;font:600 clamp(12px,1.16cqw,20px) Arial;letter-spacing:.01em;padding:.5em .85em;color:white}
+#ord{gap:4px}
+.t4{border-radius:4px;overflow:hidden;font-family:Arial,sans-serif;background:linear-gradient(115deg,#142b48,#081528f7);box-shadow:0 2px 6px #0005}
+.t4 i,.t4 em{background:transparent}
+.t4 i{letter-spacing:.02em}
+.t4 em{color:#ffc45c;font-weight:600}
+.t4 b{box-shadow:inset 0 1px 0 #fff4,inset 0 -3px 0 #0002}
+#fr,#rest{background-color:#061224ed;border-radius:4px}
+.ctl{padding:9px 12px;background:#101c2d;border:1px solid #26354c;border-radius:8px;margin-top:10px}
+.ctl button{border-radius:5px;background:#1a2b41;border:1px solid #354862;font-weight:700}
+.ctl button:hover{border-color:var(--tote)}
+.ctl input{min-width:0}
+.note{display:none}
+@container (min-width:1000px){.t4{height:clamp(42px,4cqw,62px)}.t4 i{font-size:1.4cqw;line-height:2.25cqw}.t4 em{font-size:1.05cqw;line-height:1.55cqw}.t4 b{width:4cqw;font-size:2.5cqw}}
+@media(max-width:720px),(max-height:460px){.ctl{padding:2px;gap:4px}.ctl button{min-width:30px}.lt2 .rp{display:none}.bot{gap:3px}.wrap{min-width:0;max-width:100%}}
+
+@media (orientation:landscape) and (max-height:500px),(display-mode:fullscreen){
+  .wrap{max-width:none;padding:0}
+  .ctl{margin:4px 8px;height:36px;padding:0 4px}
+  .ctl button{height:30px}
+}
+@media(max-width:600px){.top h1,.top a{font-size:10px}.top a{margin-left:4px}}
+</style></head><body><div class="wrap">
+<div class="top"><h1>Race replay</h1><span><a class="on" href="#">HD-2D</a><a id="flat" href="/mock/replay_pixel.html">2D</a></span></div>
 <div class="stage" id="stage">
   <canvas id="cv"></canvas>
   <div id="flash"></div><div id="bulbs"></div><div id="pf"><div class="pfsign">PHOTO</div><div class="pfstrip"><canvas id="pfc"></canvas><div class="pfcap">PHOTO FINISH</div></div></div>
@@ -312,16 +361,45 @@ function buildTrack() {
   const PPF = 5.42, TW = 1792, TH = 1152, CUT = 371, o0 = 0, o1 = (TH - CUT) / PPF, v0 = 1 - CUT / TH, tileFt = TW / PPF, step = 6;
   const pos = [], uv = [], idx = [], col = [], L = RACE.L;
   // lit from the grandstand: the outside of the dirt (nearest the stands and their lights) brighter, the inside rail dimmer
-  const LIT_IN = DAY ? 1 : .72, LIT_OUT = DAY ? 1 : 1.12;                   // sunlight is even; the night track is lit from the stands
-  for (let s = 0, k = 0; s <= L + .01; s += step, k++) {
-    for (const [o, v] of [[o0 - RACE.inset(s), v0], [o1, 0]]) { const p = V(s, o); pos.push(p.x, 0, p.z); uv.push(s / tileFt, v); const c = o === o0 ? LIT_IN : LIT_OUT; col.push(c, c, c); }
-    if (k) { const a = (k - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+
+  // Keep the painted dirt. Vary the illumination across the racing line and
+  // along the oval, closing the lighting and texture at the finish seam.
+  const bands = [0, 2, 6, 11, 18, 28, 45, 68, 86, o1];
+  const light = DAY ? [.82,.96,1,1,1,1,1,1,.98,1] : [.58,.78,.94,1,1.04,1.02,1,.91,.88,.86];
+  const count = Math.ceil(L / step), repeat = Math.round(L / tileFt);
+  for (let k = 0; k <= count; k++) {
+    const f = k / count, s = L * f, inset = RACE.inset(s);
+    const pool = DAY ? 1 : 1 + .072 * Math.cos(f * Math.PI * 48);
+    for (let j = 0; j < bands.length; j++) {
+      const o = bands[j], p = V(s, o - inset * Math.max(0, 1 - o / 28));
+      pos.push(p.x, 0, p.z); uv.push(f * repeat, v0 * (1 - o / o1));
+      const c = pool * light[j]; col.push(c, c, c);
+      if (k && j) {
+        const a = (k - 1) * bands.length + j - 1, b = a + bands.length;
+        idx.push(a, a + 1, b, a + 1, b + 1, b);
+      }
+    }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
-  const t = tex(P("/mock/pixel/top/track_tile.png"), t => { t.wrapS = THREE.RepeatWrapping; });
+  const t = tex(P("/mock/pixel/top/track_tile.png"), t => { t.wrapS = THREE.RepeatWrapping;
+    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    // Deterministic grooming marks and small divots in track UV space.
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = TW; c.height = TH; g.drawImage(t.image, 0, 0, TW, TH);
+    let seed = 94;
+    const roll = () => (seed = Math.imul(seed,1664525) + 1013904223 >>> 0) / 4294967296;
+    for(let j=0;j<8800;j++){
+      const x=roll()*TW, y=CUT+roll()*462, rake=j<900;
+      const w=rake ? 16+roll()*116 : 1+roll()*5;
+      g.fillStyle = roll()<.55 ? 'rgba(46,20,15,.18)' : 'rgba(255,210,154,.13)';
+      g.fillRect(x,y,w,rake ? 1 : 1+roll()*1.8);
+      if(x+w>TW) g.fillRect(x-TW,y,w,1);
+    }
+    t.image = c; t.needsUpdate = true;
+  });
   if (track) scene.remove(track);
-  track = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, color: DAY ? 0xffffff : 0xb0b0b0, vertexColors: true })); scene.add(track);   // a touch darker for night
+  track = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, color: DAY ? 0xffffff : 0xbabac2, vertexColors: true })); scene.add(track);   // a touch darker for night
 }
 buildTrack();
 
@@ -648,9 +726,9 @@ function padPixels(p, w, fw, fh, frames, cols, coatM) {
   }
   return out;
 }
-function paintPad(p, w, frames, pad, num, dark) {
+function paintPad(p, w, frames, pad, num, dark, labels) {
   const pc = [1, 3, 5].map(k => parseInt(pad.slice(k, k + 2), 16)), ink = dark ? [17, 17, 17] : [255, 255, 255], s = String(num);
-  for (const { ox, oy, fw, keep } of frames) {
+  for (const [index, { ox, oy, fw, keep }] of frames.entries()) {
     if (!keep.size) continue;
     let sx = 0, y0 = 1e9, y1 = -1;
     for (const k of keep) { const x = k % fw, y = (k / fw) | 0; sx += x; y0 = Math.min(y0, y); y1 = Math.max(y1, y);
@@ -658,6 +736,7 @@ function paintPad(p, w, frames, pad, num, dark) {
       for (let i = 0; i < 3; i++) p[q + i] = Math.min(255, pc[i] * l); }
     const S = 2 * Math.max(1, Math.round(fw / 208)), gap = s.length > 1 ? S / 2 : 0, tw = s.length * 3 * S + (s.length - 1) * gap;   // two digits stay full size, packed a pixel apart
     let cx = Math.round(sx / keep.size - tw / 2); const cy = Math.round((y0 + y1) / 2 - 5 * S / 2);
+    labels[index] = [(ox+cx)/w, 1-(oy+cy+5*S)/labels.height, tw/w, 5*S/labels.height];
     for (const ch of s) { const bits = DIGITS[ch];
       for (let k = 0; k < 15; k++) if (bits[k] === "1") for (let dy = 0; dy < S; dy++) for (let dx = 0; dx < S; dx++) {
         const x = cx + (k % 3) * S + dx, y = cy + ((k / 3) | 0) * S + dy;
@@ -671,7 +750,10 @@ function dye(img, hex, num, dark, pad, fw = FW, rect = PAD, cloth = null, frames
   const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
   const onPad = !cloth && PADFIND && fw === CFW ? padPixels(p, c.width, fw, fh, frames, cols, img.coatMask) : null;   // the runner's own white pad, found before the silks dye can whiten a rein
   paintSilks(p, c.width, hex, PADFIND && fw === CFW ? fw : 0, fh);
-  if (onPad) paintPad(p, c.width, onPad, pad, num, dark);
+  if (onPad) {
+    c.labels = {height:c.height};
+    paintPad(p, c.width, onPad, pad, num, dark, c.labels);
+  }
   if (cloth) { const pc = [1, 3, 5].map(k => parseInt(pad.slice(k, k + 2), 16));
     for (let f = 0; f < frames; f++) for (let y = cloth[1]; y < cloth[1] + cloth[3]; y++) for (let x = f * fw + cloth[0]; x < f * fw + cloth[0] + cloth[2]; x++) {
       const q = (y * c.width + x) * 4, l = (p[q] + p[q + 1] + p[q + 2]) / 3;
@@ -706,8 +788,21 @@ function bendWhip(w, ang, bend) {                                               
   p.needsUpdate = true;
 }
 const shadowGeo = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
-const shadowTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  r.addColorStop(0, "rgba(0,0,0,.55)"); r.addColorStop(.6, "rgba(0,0,0,.3)"); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();   // a soft pool, darkest under the belly
+// A shared contact texture with separate body and sulky footprints.
+const shadowTex = (() => {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 128;
+  const g = c.getContext("2d");
+  function pool(x,y,w,h,strength) {
+    g.save(); g.translate(x,y); g.scale(w,h);
+    const stop=g.createRadialGradient(0,0,0,0,0,1);
+    stop.addColorStop(0,"rgba(12,8,17,"+strength+")");
+    stop.addColorStop(1,"rgba(12,8,17,0)");
+    g.fillStyle=stop; g.fillRect(-1,-1,2,2); g.restore();
+  }
+  pool(156,60,92,60,.53); pool(164,64,76,23,.55);
+  pool(54,62,50,40,.43); pool(53,38,23,8,.7); pool(53,90,23,8,.7);
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; return map;
+})();
 let runners = [], cycleImg = null, topImg = null;
 // front and rear three-quarter strides (SpriteCook frame-engine), drawn at the side cycle's scale
 const PXFT = LEN_FT / FW, ANG = { front: { src: P("/mock/pixel/angles/front12.png"), fw: 86, fh: 110 }, rear: { src: P("/mock/pixel/angles/rear12.png"), fw: 111, fh: 110 },
@@ -723,6 +818,34 @@ function dyeOnly(img, hex) {                                                    
 const nearest = t => { sharp(t); t.repeat.set(1 / FR, 1); return t; };
 const topLoaded = new Promise(r => { const i = new Image(); i.onload = () => { topImg = i; r(); }; i.src = P("/mock/pixel/top/cycle12_h.png"); });
 const TFW = 191, TFH = 81, TOP_LEN = 15;                                       // the SpriteCook top-down stride, for cameras looking down
+// Small-view gear stays within the painted silhouette. The top down sheet
+// hides all four legs, so only the hood and saddlecloth are visible there.
+function detailGear(c, view, horse, i) {
+  const g=c.getContext('2d'), fw=c.width/FR, h=c.height;
+  const image=g.getImageData(0,0,c.width,h), p=image.data;
+  function tint(hex, x0,y0,x1,y1, part) {
+    if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return;
+    const rgb=[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16));
+    for(let f=0;f<FR;f++) for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++){
+      const q=((y*c.width+f*fw+x)*4), l=(p[q]+p[q+1]+p[q+2])/3;
+      if(!p[q+3] || l<12 || p[q+2]>p[q]+34) continue;
+      if(part==='hood' && (l>185 || p[q+2]>p[q]+5)) continue;
+      const k=Math.min(1.18,.28+l/(part==='cloth'?290:112));
+      for(let j=0;j<3;j++)p[q+j]=rgb[j]*k;
+    }
+  }
+  if(view==='top'){
+    tint(horse.mask,163,30,181,51,'hood');
+    tint(RACE.PAD[i],94,26,107,55,'cloth');
+  }else if(view==='head'){
+    tint(horse.mask,34,13,51,29,'hood');
+    tint(horse.wraps,26,78,59,87,'leg');
+  }else if(view==='away'){
+    tint(horse.mask,34,2,45,14,'hood');
+    tint(horse.wraps,23,79,54,88,'leg');
+  }
+  g.putImageData(image,0,0);return c;
+}
 function dyeRed(img, hex, base = img) {                                        // its silks and pad are red; base: the uncolored art, so a recolored coat is never mistaken for silks
   const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
   const g = c.getContext("2d"); g.drawImage(img, 0, 0);
@@ -818,17 +941,31 @@ function buildRunners() {
     const sil = dye(leatherStraps(overlay(coat(cycleImg, h.coat), [wr && wrapImg, hd && hoodImg]), hd && hoodMask), RACE.SILK[i], i + 1, RACE.DARK.includes(i + 1), RACE.PAD[i], CFW, CPAD, RIG ? [119, 42, 33, 25] : null, fr, cols, CFH);
     const t = new THREE.CanvasTexture(grit(maskFringe(wrapTint(wrapTint(sil, wr && h.wraps), hd && h.mask, hoodMask), hd && h.mask, hd && hoodMask), CFW, CFH));
     sharp(t); t.repeat.set(1 / cols, 1 / rows);
-    const card = new THREE.Mesh(cardGeo, new THREE.MeshBasicMaterial({ map: t, color: 0xece6dc, transparent: true, alphaTest: .5, side: THREE.DoubleSide, depthWrite: false }));
+    const card = new THREE.Mesh(cardGeo, new THREE.MeshBasicMaterial({ map: t, color: 0xfff9f1, transparent: true, alphaTest: .5, side: THREE.DoubleSide, depthWrite: false }));
+    if (sil.labels) {
+      const label = new THREE.Vector4();
+      card.userData.label = label;
+      card.userData.labels = sil.labels;
+      card.material.onBeforeCompile = shader => {
+        shader.fragmentShader = 'uniform vec4 padBounds;\n' + shader.fragmentShader.replace(
+          '#include <map_fragment>',
+          'vec2 uvInk = vMapUv; vec2 localInk = uvInk - padBounds.xy; ' +
+          'if (localInk.x>0.0 && localInk.x<padBounds.z && localInk.y>0.0 && localInk.y<padBounds.w)' +
+          ' uvInk.x = padBounds.x + padBounds.z - localInk.x; ' +
+          'diffuseColor *= texture2D(map, uvInk);');
+        shader.uniforms.padBounds = { value:label };
+      };
+    }
     const shadow = new THREE.Mesh(shadowGeo, new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
-    shadow.scale.set(5, 1, 4.2); scene.add(card); scene.add(shadow);
+    shadow.scale.set(9, 1, 4.4); scene.add(card); scene.add(shadow);
     const whip = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(WHIP_N * 6), 3))
       .setAttribute("color", new THREE.Float32BufferAttribute(WHIP_COLS, 3)), whipMat);
     whip.position.set(HAND[0], HAND[1], .05); whip.renderOrder = 2; whip.visible = false; whip.frustumCulled = false; card.add(whip);
-    const ft = sharp(new THREE.CanvasTexture(dyeRed(coat(topImg, h.coat), RACE.SILK[i], topImg))); ft.repeat.set(1 / FR, 1);
+    const ft = sharp(new THREE.CanvasTexture(detailGear(dyeRed(coat(topImg, h.coat), RACE.SILK[i], topImg),'top',h,i))); ft.repeat.set(1 / FR, 1);
     const flat = new THREE.Mesh(flatGeo, new THREE.MeshBasicMaterial({ map: ft, transparent: true, alphaTest: .5 })); scene.add(flat);
     const ang = {};
     for (const [k, a] of Object.entries(ANG)) {
-      const at = nearest(new THREE.CanvasTexture(dyeOnly(coat(a.img, h.coat), RACE.SILK[i])));
+      const at = nearest(new THREE.CanvasTexture(detailGear(dyeOnly(coat(a.img, h.coat), RACE.SILK[i]),k,h,i)));
       const m = new THREE.Mesh(a.geo, new THREE.MeshBasicMaterial({ map: at, transparent: true, alphaTest: .5, side: THREE.DoubleSide, depthWrite: false })); scene.add(m);
       ang[k] = { m, t: at };
     }
@@ -866,16 +1003,18 @@ const farOff = on => { const w = V(RACE.SF + 5280, 0);
 function shotAt(t) {
   if (view !== "tv") return t >= RACE.FIN - 3.5 && view === "pan" ? "wire" : view;
   if (t >= RACE.FIN - SLOMO) return "flat";                                    // the run-in: low and square to the wire, in slow motion
-  if (t > RACE.CT[3] - 5 && t < RACE.CT[3] + 5) return "blimp";               // over the field at the half
-  { const lead = Math.max(...RACE.state(t).map(h => h.s)), wire = RACE.SF + 5280;   // the infield angle, for variety: down the backstretch, and down the
-    if (t > RACE.CT[2] && t < RACE.CT[3] - 5 && straightAt(lead) && straightAt(lead - 120)) return "across";   // down the backstretch: the long lens across the infield
-    if (lead > wire - 1700 && lead <= wire - 900) return "wide";                // the final turn: pull back and go wide, the whole field sorting out
-    if (lead > wire - 900 && lead < wire - 160) return "reverse";
-    if (lead >= wire - 160) return "finish"; }                                   // the long lens on the wire
+  const left = 5280 - Math.max(...RACE.state(t).map(h => h.d));
+  if (left < 880) return "drive";
+  if (left < 1760) return "wide";
+  if (t > RACE.CT[2] && t < RACE.CT[3] && straightAt(RACE.SF + 5280 - left)
+      && straightAt(RACE.SF + 5160 - left)) return "across";
   return "pan";
 }
 function aimCamera(t, st, dt) {
-  const shot = shotAt(t); if (shot !== lastShot) { camSnap = true; lastShot = shot; sponsorBoards.forEach(b => b.userData.on = shot !== "reverse" && shot !== "flat" && shot !== "across");
+  const shot = shotAt(t); if (shot !== lastShot) {
+    // Clear the foreground fence only on shots below rail height in projection.
+    rails.forEach((mesh,i) => mesh.visible = i < 2 ? shot !== "across" : shot !== "flat");
+     camSnap = true; lastShot = shot; sponsorBoards.forEach(b => b.userData.on = shot !== "reverse" && shot !== "flat" && shot !== "across");
     if (hedgeMesh) hedgeMesh.visible = shot !== "across";                         // the long lens sees over an open infield to the far rail
     if (shot !== "across") clearLine(null);
     cv.parentElement.classList.toggle("acrossup", shot === "across");             // the soft foreground band
@@ -887,19 +1026,26 @@ function aimCamera(t, st, dt) {
     const c = Math.min(RACE.camS(st), RACE.SF + 5280);
     p = V(c - 18, 150, 46); a = V(c, mo + 9, 3); fov = 19;   // aimed a touch nearer the lens: more horses and dirt, less infield
   }
-  else if (shot === "wide") {                                                  // high and well back off the turn, a wide lens: every horse in frame
-    const c = RACE.camS(st), ss = st.map(h => h.s), span = Math.max(...ss) - Math.min(...ss);
-    const lead = Math.max(...ss);
-    p = V(c - 140, 230, 95); a = V(lead - span * .12, mo, 0);   // clear of the buildings off the turn, aimed at the front of the pack
-    fov = Math.min(35, 19 + span / 50);                                           // a fifth tighter than first cut; widens as the field strings out
-    const u = Math.min(1, Math.max(0, (lead - (RACE.SF + 5280 - 1700)) / 450));   // how far through the turn the leader is
-    fov *= 1 - .45 * u * (2 - u);                                                 // a push in across the turn: it starts at once and closes to about half the width by mid-turn
+  else if (shot === "wide" || shot === "drive" || shot === "pan") {
+    // Tangent dolly. Frame the front group, opening up on the bend.
+    const nose = Math.max(...st.map(h => h.s)), gap = nose - Math.min(...st.map(h => h.s));
+    const drive = shot === "drive", wide = shot === "wide";
+    const left = RACE.SF + 5280 - nose;
+    const pull = drive ? Math.max(0, Math.min(1, (left-140)/740)) : 1;
+    const depth = Math.min(gap, wide ? 105 : drive ? 18+34*pull : 55);
+    const c = nose - depth*.43 - 3;
+    const height = wide ? 76 : drive ? 25+12*pull : 43;
+    const dist = wide ? 255 : drive ? 153 : 180;
+    p = V(c - (wide ? 15 : 3), dist, height);
+    a = V(c, mo, 1.4);
+    const width = (wide ? 51 : drive ? 37 : 47) + depth*.91;
+    fov = 2 * Math.atan(width / (2 * Math.max(1.3,cam.aspect) * (dist-mo))) * 180 / Math.PI;
   }
   else if (shot === "across") {                                                // from the grandstand side, a telephoto across the infield: the field
     // on the backstretch as one compressed line. The camera stands opposite the field on the homestretch, outside the rail,
     // up in the stand, and pans with it
     const c = RACE.camS(st), cm = ((c % RACE.L) + RACE.L) % RACE.L, opp = 2 * RACE.S + Math.PI * RACE.R - cm;   // the homestretch point straight across from the field
-    p = V(opp, 110, 30); a = V(c, mo, 13); fov = 4.5;   // aimed a little high: the field in the lower third, the lit barns above
+    p = V(opp, 110, 39); a = V(c - 17, mo, 2); fov = 2.85;   // aimed a little high: the field in the lower third, the lit barns above
     clearLine(p, a);
   }
   else if (shot === "reverse") {                                               // the TV pan mirrored: same height, distance and lens, but from
@@ -910,8 +1056,8 @@ function aimCamera(t, st, dt) {
   else if (shot === "flat") {                                                  // eye level beside the wire: a dead side-on look as they cross
     // follows the leader alone, so the lens is exactly in the wire's plane when the nose gets there: judged against the
     // post and the painted line, a nose nearer the lens would otherwise read as past the wire a stride early
-    const c = Math.min(RACE.SF + RACE.camLead(st), RACE.SF + 5280);            // a camera car alongside them, stopping dead square to the wire
-    p = V(c, 110, 7); a = V(c, mo, 4.5); fov = 16;                                // past the outer rail, in front of the stands: clear of the buildings and the hedge
+    const c = Math.min(Math.max(...st.map(h=>h.s)), RACE.SF + 5280);            // a camera car alongside them, stopping dead square to the wire
+    p = V(c, 110, 7); a = V(c - 5, mo, 2.5); fov = 15;                                // past the outer rail, in front of the stands: clear of the buildings and the hedge
   }
   else if (shot === "finish") {                                                // the original broadcast finish: the side-on pan carries them in and
     const c = Math.min(RACE.camS(st), RACE.SF + 5280);                        // stops dead on the line, framed as it first was
@@ -930,12 +1076,14 @@ function aimCamera(t, st, dt) {
     p = V(at, 100, 30); a = V(lead - 12, mo, 4);                                // high enough that the near rail sits under the horses' feet
     fov = Math.max(1.5, Math.min(30, 2 * Math.atan(16 / p.distanceTo(a)) * 180 / Math.PI));   // frame about 55 ft of track across   // a long lens on them far out, widening as they come
   }
-  else if (shot === "blimp") {                                                  // the blimp: straight overhead on the pack
-    // framed on the whole field: only a straggler more than 110 ft back is left out of the shot
-    const ss = st.map(h => h.s), hi = Math.max(...ss), lo = Math.max(Math.min(...ss), hi - 110), span = hi - lo, mid = (lo + hi) / 2;
-    // high above and a little behind the pack, pitched forward onto it so the direction of travel points UP the screen.
-    // Aimed past the middle of the field, not the leader, so the back of the pack sits clear of the graphics along the bottom
-    p = V(mid - 26 - .35 * span, mo, 76 + 1.05 * span); a = V(mid + .2 * span + 6, mo, 0); fov = 36;
+  else if (shot === "blimp") {
+    // Use the track normal for a consistent screen direction on both turns.
+    const ss=st.map(h=>h.s), first=Math.max(...ss), last=Math.min(...ss)-TOP_LEN;
+    const mid=(first+last)/2, width=Math.max(95,(first-last)*1.28);
+    const height=Math.max(width/Math.max(1,cam.aspect), 80, ...st.map(h=>Math.abs(h.o-mo)*3.6));
+    a=V(mid,mo+height*.07,0);
+    p=V(mid,mo+height*.35,height*1.42);
+    fov=39;
   }
   else { const w = RACE.SF + 5280, u = Math.min(1, Math.max(0, (w - cs) / 120)), back = 18 * u;
     const c = Math.min(w, cs + (RACE.SF + RACE.camLead(st) - cs) * (1 - u)); p = V(c - back, 150, 46);   // square to the wire as they reach it: over the last 120 ft it closes on the leader alone, so near and far side line up on the nose
@@ -946,7 +1094,7 @@ function aimCamera(t, st, dt) {
     const half = look.angleTo(toLead) + (small ? .09 : .04), need = 2 * Math.atan(Math.tan(half) / cam.aspect) * 180 / Math.PI;
     fov = Math.min(44, need > fov ? need : fov); }
   const k = camSnap ? 1 : 1 - Math.exp(-dt * 3); camSnap = false;
-  camPos.lerp(p, k); camAim.lerp(a, k); cam.fov += (fov - cam.fov) * k; cam.updateProjectionMatrix();
+  camPos.copy(p); camAim.copy(a); cam.fov += (fov - cam.fov) * k; cam.updateProjectionMatrix();
   cam.position.copy(camPos); cam.lookAt(camAim);
   sponsorBoards.forEach(b => b.visible = b.userData.on !== false && b.position.distanceTo(cam.position) > 240);   // too close to read: a board would only clip the lens
 }
@@ -1051,14 +1199,21 @@ function place(t, st, dt) {
     const across = dir.dot(right) / right.length();                                  // how much it's crossing the screen, and which way
     if (r.flip === undefined || Math.abs(across) > .2) r.flip = across < 0;          // only flip once it's clearly crossing the other way
     // seen from its other side the card shows mirrored, which is the horse facing the other way: no flip needed
-    const stride = Math.floor((h.d - gateLag(h)) / STRIDE_FT * FR + i * 3), frame = ((stride % FR) + FR) % FR;   // legs geared to the ground: one cycle per stride travelled
-    const sfr = Math.floor((h.d - gateLag(h)) / STRIDE_FT * r.fr * (SIDE24 ? .65 : 1) + i * 3 * r.fr / FR);
+    // Every camera samples the same stride clock, including the 12-frame views.
+    const phase = (h.d - gateLag(h)) / STRIDE_FT * (SIDE24 ? .65 : 1) + i * 3 / FR;
+    const stride = Math.floor(phase * FR), frame = ((stride % FR) + FR) % FR;
+    const sfr = Math.floor(phase * r.fr);
     const side = ((sfr % r.fr) + r.fr) % r.fr;
     r.dt2.offset.x = frame / FR;
     const bk = RACE.H[i].broke;                                                   // broke stride (the story says when): a ragged, hopping gait for a few seconds
     if (RACE.H[i].fractious && t > 0 && t < 2.5) { r.card.position.y += Math.abs(Math.sin(t * 11)) * 1.2; r.dt2.offset.x = ((frame * 2) % FR) / FR; }   // fractious behind the car: a hop or two leaving
     if (bk != null && t >= bk && t < bk + 3.5) { r.card.position.y += Math.abs(Math.sin((t - bk) * 9)) * 1.6; r.dt2.offset.x = ((frame * 2) % FR) / FR; }
     const pose = bk != null && t >= bk && t < bk + 3.5 ? (side * 2) % r.fr : side;
+    const badge = r.card.userData;
+    if (badge.label) {
+      if (r.flip && badge.labels[pose]) badge.label.fromArray(badge.labels[pose]);
+      else badge.label.set(0,0,0,0);
+    }
     r.t.offset.x = (pose % r.cols) / r.cols;
     r.t.offset.y = 1 - (Math.floor(pose / r.cols) + 1) / r.rows;
     const lead = st.reduce((m, x) => Math.max(m, x.d), 0);
@@ -1069,8 +1224,8 @@ function place(t, st, dt) {
       const ang = 1.0 - 2.7 * snap, vel = ang - (r.whipA ?? ang); r.whipA = ang;   // up and back over the shoulder, then down and forward to the horse's quarters
       r.whipBend = (r.whipBend || 0) * .8 - vel * 1.6;                            // the tip lags the hand and then whips through
       bendWhip(r.whip, ang, .25 + r.whipBend + .06 * Math.sin(sf * .5 + i)); }   // a natural droop, and a little sway with the horse
-    r.shadow.position.copy(p).addScaledVector(dir, -LEN_FT * .35);                                // under the horse's body,
-    r.shadow.position.add(V(h.s, h.o - 1).sub(V(h.s, h.o)).multiplyScalar(2.2)); r.shadow.position.y = .05;   // cast toward the infield: the lights are the grandstand's
+    r.shadow.position.copy(p).addScaledVector(dir, -LEN_FT * .48);                                // under the horse's body,
+    r.shadow.position.add(V(h.s, h.o - 1).sub(V(h.s, h.o)).multiplyScalar(.32)); r.shadow.position.y = .05;   // cast toward the infield: the lights are the grandstand's
     r.shadow.rotation.y = Math.atan2(-dir.z, dir.x);
     // looking steeply down, a standing card reads as cardboard: show the top-down sprite lying on the track instead
     const down = cam.position.y / Math.max(1, Math.hypot(cam.position.x - p.x, cam.position.z - p.z)) > .9;
@@ -1086,7 +1241,7 @@ function place(t, st, dt) {
     else if (ang < BAND[view][0] - 6 || ang > BAND[view][1] + 6) view = Object.keys(BAND).find(k => ang >= BAND[k][0] && ang < BAND[k][1]);
     r.view = view;
     r.drive.visible = false;                                                      // the stretch-drive stride is shelved (art kept in pixel/drive)
-    r.card.visible = view === "side"; r.shadow.visible = !down; r.flat.visible = down;
+    r.card.visible = view === "side"; r.shadow.visible = true; r.flat.visible = down;
     for (const [k, a] of Object.entries(r.ang)) {
       a.m.visible = view === k; if (view !== k) continue;
       a.m.position.copy(p).addScaledVector(dir, -LEN_FT * .45);                    // stand it over the middle of horse and sulky
@@ -1300,6 +1455,7 @@ function loop(now) {
     if (inIntro) {                                                              // the race waits at the gate while the drone flies
       introT += dt; const [p, a] = introCam(Math.min(1, introT / INTRO));
       if (introT >= INTRO) camSnap = true;
+      rails.forEach(mesh => mesh.visible = true); lastShot = "";
       cam.fov = 30; cam.updateProjectionMatrix(); cam.position.copy(p); cam.lookAt(a); camPos.copy(p); camAim.copy(a);
       place(0, RACE.state(0), dt); SND.update(0, 0); renderer.render(scene, cam); requestAnimationFrame(loop); return;
     }
