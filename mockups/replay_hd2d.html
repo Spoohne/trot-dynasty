@@ -195,6 +195,10 @@ body{background:radial-gradient(ellipse at top,#172338 0,#090f1b 54%,#060a12);mi
   .ctl button{height:30px}
 }
 @media(max-width:600px){.top h1,.top a{font-size:10px}.top a{margin-left:4px}}
+</style><style>
+.stage #raceField{width:100%;height:clamp(52px,7.25cqw,116px);background:linear-gradient(#152d44f5,#091527f5);border-radius:4px;box-shadow:0 2px 6px #0005;pointer-events:none}
+#raceField[hidden],#raceField:not([hidden])+#rest{display:none}
+@container(max-height:410px){.stage #raceField{height:13.5cqh}.bot:has(#raceField:not([hidden])){gap:2px;bottom:1%}}
 </style></head><body><div class="wrap">
 <div class="top"><h1>Race replay</h1><span><a class="on" href="#">HD-2D</a><a id="flat" href="/mock/replay_pixel.html">2D</a></span></div>
 <div class="stage" id="stage">
@@ -204,7 +208,7 @@ body{background:radial-gradient(ellipse at top,#172338 0,#090f1b 54%,#060a12);mi
     <div class="ls"><span id="clk">0:00.0</span><span class="sub" id="rt"></span><span class="rp">REPLAY</span></div></div>
   <canvas id="mm" aria-label="Where everyone is on the track"></canvas><div class="views"><button id="sndBtn" title="Sound">🔊</button><div id="volPop"><input id="vol" type="range" min="0" max="100" step="1" aria-label="Sound volume"><span id="volPct"></span></div><button data-v="tv" class="sel">TV</button><button data-v="blimp">Blimp</button></div>
   <div id="nowPlaying"><span>♪ Now playing</span><b></b></div>
-  <div class="bot"><div id="cap"></div><div class="strip"><div id="ord"></div><div id="fr"></div></div><div id="rest"></div></div>
+  <div class="bot"><div id="cap"></div><div class="strip"><div id="ord"></div><div id="fr"></div></div><canvas id="raceField" hidden aria-label="Full field, leaders to the right, rail at the top"></canvas><div id="rest"></div></div>
   <div id="field"><div class="fbrand"><img src="/mock/brand/logo_text.png" alt="Trot Dynasty"></div><div class="fh"><span>THE FIELD</span><span id="fhs"></span></div><div id="frows"></div></div>
   <div id="intro"><div class="ib"><div class="ik" id="ik"></div><div class="it" id="it"></div><div class="is" id="is"></div><div class="skip">tap to skip</div></div><div class="iw" id="iw"></div></div>
   <div id="wc"><div id="wcmq"></div><div class="frame"><div id="wcp"><canvas id="wcc" width="640" height="300"></canvas><div id="stamp"><b>New Course Record!</b><span id="stt"></span></div></div>
@@ -230,6 +234,77 @@ document.getElementById("fs").onclick = goFull;
 document.getElementById("go").onclick = goFull;
 // the running order as broadcast shows it: the first four, each a big saddle-cloth number block with the horse's
 // name on a navy bar and its odds and margin on a yellow one (the game has no drivers yet)
+// Use the same race state and painted stride frames as the main view.
+// Distance runs left to right. The rail is at the top, outside lanes below.
+const ribbon = document.getElementById("raceField");
+const pen = ribbon.getContext("2d");
+function drawField(t, ord) {
+  const visible = view === "tv" && ord.length > 3 && t >= 12 && t < RACE.FIN + 2;
+  if (ribbon.hidden === visible) ribbon.hidden = !visible;
+  if (!visible) return;
+  const w = ribbon.clientWidth, h = ribbon.clientHeight;
+  if (!w || !h) return;
+  const dpi = Math.min(2, window.devicePixelRatio || 1);
+  if (ribbon.width !== Math.round(w*dpi) || ribbon.height !== Math.round(h*dpi)) {
+    ribbon.width = Math.round(w*dpi); ribbon.height = Math.round(h*dpi);
+  }
+  const g = pen;
+  g.setTransform(dpi,0,0,dpi,0,0);
+  g.clearRect(0,0,w,h);
+  const lead=ord[0].d, span=Math.max(86,lead-ord[ord.length-1].d);
+  const laneMin=Math.min(0,...ord.map(h=>h.ln)), laneMax=Math.max(2,...ord.map(h=>h.ln));
+  const size=Math.min(22,Math.max(12,h*.245));
+  const skin=Math.min(54,Math.max(22,w*.047),h*1.8/(laneMax-laneMin+1));
+  const title=w>720?88:0, edge=title+skin+size+8;
+  const scale=(w-edge-9)/span, step=(h-size-8)/(laneMax-laneMin);
+  const mine=ord.findIndex(h=>MY_NAME && RACE.H[h.i][0]===MY_NAME);
+  g.textAlign="center"; g.textBaseline="middle";
+  if(title){
+    g.fillStyle="#122942";g.fillRect(0,0,title,h);
+    g.fillStyle="#ffc259";g.font="bold 11px Arial";g.fillText("FIELD  ›",title/2,h/2-8);
+    g.fillStyle="#eaf2ff";g.font="bold 12px Arial";
+    g.fillText(mine>=0 ? "YOU  "+(mine+1)+"/"+ord.length : ord.length+" starters",title/2,h/2+9);
+  }
+  g.fillStyle="#ffffff12";
+  for(let j=1;j*RACE.LEN*2<span;j++) g.fillRect(w-9-j*RACE.LEN*2*scale,3,1,h-6);
+  g.fillStyle="#b6d0ea40"; g.fillRect(title,1,w-title,1);
+  const line = w-9+(5280-lead)*scale;
+  if(line<w && line>title){g.fillStyle="#ffca65";g.fillRect(line,0,2,h)}
+  const points=ord.map((horse,k)=>{
+    const {i,ln,d}=horse, r=runners[i], atlas=r.t.image;
+    const x=w-9-(lead-d)*scale, y=4+size/2+(ln-laneMin)*step;
+    const fw=atlas.width/r.cols, fh=atlas.height/r.rows;
+    const sx=Math.round(r.t.offset.x*atlas.width), sy=Math.round((1-r.t.offset.y)*atlas.height)-fh;
+    g.drawImage(atlas,sx,sy,fw,fh,x-skin,y-skin*fh/fw/2,skin,skin*fh/fw);
+    return {i,k,x:x-skin-size*.5,y};
+  });
+  // Only the labels may shift to clear another cloth. Leave noses and gaps exact.
+  const placed=[];
+  for(const p of points){
+    const {i,k,x,y}=p;
+    let bx=x, by=y, cost=Infinity;
+    for(let col=0;col<=placed.length;col++){
+      const tx=x-col*(size+2);
+      if(tx<title+size/2 || col*(size+2)>cost)break;
+      for(const ty of [y, ...placed.flatMap(q=>[q.y-size-1,q.y+size+1])]){
+        if(ty<size/2 || ty>h-size/2)continue;
+        const dist=Math.abs(ty-y)+Math.abs(tx-x);
+        if(dist>=cost || placed.some(q=>Math.abs(q.x-tx)<size+.5 && Math.abs(q.y-ty)<size+.5))continue;
+        cost=dist;bx=tx;by=ty;
+      }
+      if(!cost)break;
+    }
+    placed.push({x:bx,y:by});
+    if(bx!==x || by!==y){
+      g.beginPath();g.moveTo(x+size/2,y);g.lineTo(bx,by);g.lineWidth=1;g.strokeStyle="#eaf2ff99";g.stroke();
+    }
+    g.fillStyle=RACE.PAD[i];g.strokeStyle=k===mine?"#ffc259":"#ffffff55";g.lineWidth=k===mine?2:1;
+    g.beginPath();g.roundRect(bx-size/2,by-size/2,size,size,2);g.fill();g.stroke();
+    g.fillStyle=RACE.DARK.includes(i+1)?"#101523":"white";
+    g.font="bold "+Math.floor(size*(i>8?.72:.82))+"px Arial";
+    g.fillText(i+1,bx,by+.7);
+  }
+}
 function top4(ord) {
   const lead = ord[0].d;
   document.getElementById("ord").innerHTML = ord.slice(0, 4).map((h, k) => { const H = RACE.H[h.i], dark = RACE.DARK.includes(h.i + 1);
@@ -1032,20 +1107,22 @@ function aimCamera(t, st, dt) {
     const drive = shot === "drive", wide = shot === "wide";
     const left = RACE.SF + 5280 - nose;
     const pull = drive ? Math.max(0, Math.min(1, (left-140)/740)) : 1;
-    const depth = Math.min(gap, wide ? 105 : drive ? 18+34*pull : 55);
-    const c = nose - depth*.43 - 3;
+    const depth = Math.min(gap, wide ? 126 : drive ? 25+68*pull : 96);
+    const c = nose - depth*.47 - 4;
     const height = wide ? 76 : drive ? 25+12*pull : 43;
     const dist = wide ? 255 : drive ? 153 : 180;
     p = V(c - (wide ? 15 : 3), dist, height);
     a = V(c, mo, 1.4);
-    const width = (wide ? 51 : drive ? 37 : 47) + depth*.91;
+    const width = (wide ? 43 : drive ? 35 : 43) + depth;
     fov = 2 * Math.atan(width / (2 * Math.max(1.3,cam.aspect) * (dist-mo))) * 180 / Math.PI;
   }
   else if (shot === "across") {                                                // from the grandstand side, a telephoto across the infield: the field
     // on the backstretch as one compressed line. The camera stands opposite the field on the homestretch, outside the rail,
     // up in the stand, and pans with it
     const c = RACE.camS(st), cm = ((c % RACE.L) + RACE.L) % RACE.L, opp = 2 * RACE.S + Math.PI * RACE.R - cm;   // the homestretch point straight across from the field
-    p = V(opp, 110, 39); a = V(c - 17, mo, 2); fov = 2.85;   // aimed a little high: the field in the lower third, the lit barns above
+    const front = Math.max(...st.map(h=>h.s)), depth = Math.min(105,front-Math.min(...st.map(h=>h.s)));
+    p = V(opp, 110, 39); a = V(front - depth*.5 - 6, mo, 2);
+    fov = 2 * Math.atan((depth+38)/(2*p.distanceTo(a)*cam.aspect))*180/Math.PI;   // aimed a little high: the field in the lower third, the lit barns above
     clearLine(p, a);
   }
   else if (shot === "reverse") {                                               // the TV pan mirrored: same height, distance and lens, but from
@@ -1452,7 +1529,8 @@ function loop(now) {
     introEl.style.display = inIntro ? "flex" : "none"; introEl.classList.toggle("on", inIntro && introT > 6 && introT < INTRO - .2);   // then the race and track for a few seconds
     fieldEl.classList.toggle("on", odds);
     cv.parentElement.classList.toggle("oddsup", inIntro && introT < 6);        // nothing else on screen while the prices are up
-    if (inIntro) {                                                              // the race waits at the gate while the drone flies
+    if (inIntro) {
+      ribbon.hidden = true;                                                              // the race waits at the gate while the drone flies
       introT += dt; const [p, a] = introCam(Math.min(1, introT / INTRO));
       if (introT >= INTRO) camSnap = true;
       rails.forEach(mesh => mesh.visible = true); lastShot = "";
@@ -1506,7 +1584,7 @@ function loop(now) {
       cam.lookAt(wireZoom.aim.clone().lerp(wireZoom.to, .6));     // the winner's circle photo comes up
     } else if (freezeLeft <= 0 && wireZoom) { wireZoom = null; }
     place(t, st, ctl.play ? dt : .016);
-    drawMap(st); drawScreen(t, st);
+    drawMap(st); drawScreen(t, st); drawField(t, ord);
     if (now - ui > 90) { RACE.hud(t, ord); top4(ord); ui = now; }
   }
   if (cv.clientWidth && Math.abs(cv.clientWidth / cv.clientHeight - cam.aspect) > .01) fit();   // belt and braces: never a stretched frame
