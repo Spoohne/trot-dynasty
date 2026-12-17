@@ -1154,7 +1154,7 @@ function drawWinnersCircle() {
       g.drawImage(dye(coat(wcRig, h.coat), RACE.SILK[win.i], win.i + 1, RACE.DARK.includes(win.i + 1), RACE.PAD[win.i], RIG_W, RIG_PAD, null, 1, 1, RIG_H), x, y);
     }
     // the photographer's typed caption, a white card in the corner the way the old track studios did it
-    const parts = RACE.title.split(" · "), lines = [RACE.venue.toUpperCase(), `${h[0]}  ${RACE.fmt(RACE.FIN)}`, `Driver: ${h.driver || "—"}`, `Owner: ${h.owner || "—"}`,
+    const parts = RACE.title.split(" · "), lines = [(RACE.venue || "Harness Park").toUpperCase(), `${h[0]}  ${RACE.fmt(RACE.FIN)}`, `Driver: ${h.driver || "—"}`, `Owner: ${h.owner || "—"}`,
       new Date().toLocaleDateString(), parts[0]];
     g.font = "bold 11px monospace"; const lh = 13, pw = Math.max(...lines.map(t => g.measureText(t).width)) + 18, ph = lines.length * lh + 12, sx = 640 - pw - 12, sy = 300 - ph - 10;
     g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(sx + 3, sy + 3, pw, ph);
@@ -1254,7 +1254,15 @@ function photoStrip() {                                                         
 const bulb = () => { const b = document.createElement("i"), sz = 10 + Math.random() * 22;   // a camera flash somewhere across the infield
   b.style.cssText = `left:${4 + Math.random() * 92}%;top:${22 + Math.random() * 30}%;width:${sz}px;height:${sz}px`;
   bulbsEl.appendChild(b); setTimeout(() => b.remove(), 260); };
-const ctl = RACE.controls(() => { froze = Math.max(...RACE.state(ctl.t).map(h => h.d)) >= 5280; camSnap = true; introT = INTRO; wireZoom = null; freezeLeft = 0; });   // a scrub lets go of the held wire shot
+const ctl = RACE.controls(() => {
+  froze = Math.max(...RACE.state(ctl.t).map(h => h.d)) >= 5280;
+  camSnap = true; introT = INTRO; runT = RUNUP; runShift = 0;
+  wireZoom = null; freezeLeft = 0; flash.style.opacity = "0";
+  // aimCamera consumes camSnap before place runs. Discard the previous turn's
+  // heading and camera-angle history when the timeline jumps.
+  for (const r of runners) { r.dir = null; r.view = undefined; r.flip = undefined; }
+  ui = -Infinity;  // refresh the clock and running order on the first frame
+});
 let ready = false;
 Promise.all([cycleLoaded, topLoaded, angLoaded, driveLoaded, wrapLoaded, wrapMetaLoaded]).then(async () => {
   if (RACE_ID && await RACE.load(RACE_ID, MY_NAME)) { if (RACE.MATINEE) DAY = true; applyDay(); ctl.refit(); topBar(); buildTrack(); buildPoles(); buildRails(); buildInfield(); buildVenue(); buildSurroundings(); buildScreen(); }
@@ -1309,6 +1317,7 @@ function loop(now) {
       cam.lookAt(V((ms + gs) / 2, TRACK_W / 2, 2));
       place(0, st, dt); if (runT >= RUNUP) runShift = 0; SND.update(0, 0); renderer.render(scene, cam); requestAnimationFrame(loop); return;
     }
+    if (froze && ctl.t === 0) { froze = false; wireZoom = null; camSnap = true; }  // play again after results
     SLOW = view === "tv" && !froze && ctl.t >= RACE.FIN - SLOMO ? .3 : 1;       // the last strides to the wire at a third speed
     if (freezeLeft > 0) { freezeLeft -= dt; flash.style.opacity = Math.max(0, freezeLeft - (freeze0 - .7)); } else ctl.tick(dt * SLOW);
     pfEl.style.display = freezeLeft > 0 && PHOTO ? "flex" : "none"; if (freezeLeft <= 0) { pfEl.classList.remove("on"); pfShot = false; }
