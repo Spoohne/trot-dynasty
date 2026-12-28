@@ -4558,6 +4558,7 @@ TACK = {"harness": ("Harness", 0, 0), "mask": ("Face mask", 40, 5), "wraps": ("L
 TACK_DISC_AT, TACK_DISC = 7, 0.8     # Prestige tier from which unlocks and fittings are 20% off (nothing is free)
 COLOR_PRICE, RECOLOR = 10, 2          # a palette color unlocked for the barn; changing a fitted horse's colors
 ROLES = {"harness": ("harness", "harness2"), "mask": ("mask",), "wraps": ("wraps",)}   # the colors races paint, and no others
+HD_ROLES = dict(ROLES, harness=("harness","leather","bike","harness2","shell","pants","pantStripe","chevron","armBand"), mask=("mask","maskEdge"), wraps=("wraps","wrapEdge"))
 ROLE_NAME = {"harness": "Jacket, harness and bike", "harness2": "Helmet stripe", "mask": "Hood", "wraps": "Wraps"}
 COLOR_NAME = dict(zip(CR.PALETTE, ("Red", "Royal", "Gold", "Green", "White", "Black", "Orange", "Purple", "Pink", "Teal", "Brown",
                                    "Sky", "Silver", "Maroon")))
@@ -4602,7 +4603,14 @@ def fitted(h):
 def kit_of(h):
     """A horse's own colors, piece by piece (the barn's defaults where it has none)."""
     f = getattr(h, "fit", None)
-    return dict(barn_kit(h.owner), **(f[2] if f and f[0] == h.owner and len(f) > 2 else {}))
+    kit = dict(barn_kit(h.owner), **(f[2] if f and f[0] == h.owner and len(f) > 2 else {}))
+    for key in ("pants", "chevron", "armBand"):
+        kit.setdefault(key, "#f3f3f3")
+    for key in ("bike", "leather", "shell", "pantStripe"):
+        kit.setdefault(key, kit["harness"])
+    for key in ("maskEdge", "wrapEdge"):
+        kit.setdefault(key, kit["harness2"])
+    return kit
 
 
 def fit_cost(o, pieces):
@@ -4611,6 +4619,17 @@ def fit_cost(o, pieces):
 
 def tack_model(pieces, kit):
     return TA.render(pieces, kit, *tack_colors(ME))                         # the driver (and a bare wheel) in the barn's colors
+
+
+def dynasty_studio(racers, selected, msg):
+    gear = tack_of(ME)
+    info = dict(preferred=next((n for n in P().get("drivers") or [] if n in DRV.NAMES),None), roster=DRV.SILKS, balance=markers(), own=gear["own"], colors=tack_palette(ME), palette=COLOR_NAME,
+                prices={k:[tack_price(ME,u),tack_price(ME,f)] for k,(_,u,f) in TACK.items()},
+                dye=tack_price(ME,COLOR_PRICE), recolor=RECOLOR, selected=selected.name, msg=msg,
+                horses=[dict(name=h.name, coat=getattr(h,"coat","bay"), gear=fitted(h), kit=kit_of(h), assigned=next((entry.get("drivers",{}).get(h.id) for entry in c.CARD.get("races",[]) if entry.get("drivers",{}).get(h.id)), None)) for h in racers])
+    path=os.path.join(os.path.dirname(os.path.abspath(__file__)),"mockups","replay_dynasty.html")
+    with open(path,encoding="utf8") as f:
+        return f.read().replace("/*STUDIO_DATA*/null",json.dumps(info).replace("<",r"\u003c"),1)
 
 
 def tack_page(msg="", qs=None):
@@ -4622,6 +4641,8 @@ def tack_page(msg="", qs=None):
     if not racers:
         return page("Tack Room", market_tabs("tack") + note + "<p class=sub>No racers to fit.</p>")
     h = next((x for x in racers if x.name == (qs or {}).get("h")), None)
+    if os.environ.get("TD_DYNASTY_HD", "1") == "1" and not (qs or {}).get("classic"):
+        return dynasty_studio(racers,h or racers[0],msg)
     if not h:                                                              # from the tab: choose the horse to fit
         return page("Tack Room", market_tabs("tack") + note + "<div class='card hc mgr'><div class=mhead><b>Tack Room</b>"
                     f"<span>{mk_tag(markers())}</span></div><div class=sub>Choose a horse to fit.</div><div class=tstrip>"
@@ -4678,9 +4699,48 @@ def tack_page(msg="", qs=None):
     return page("Tack Room", body)
 
 
+def fit_bundle(q):
+    """Recalculate all prices under the game lock before changing the barn or horse."""
+    h = next((x for x in mine() if x.name == q.get("h") and not x.retired), None)
+    if not h or os.environ.get("TD_DYNASTY_HD", "1") != "1":
+        return "Horse unavailable."
+    t = tack_of(ME)
+    on = [k for k in TACK if q.get("w_" + k)]
+    old, prev = kit_of(h), fitted(h)
+    kit = dict(old)
+    for k in on:
+        for role in HD_ROLES[k]:
+            hx = q.get("r_" + role)
+            if hx not in CR.PALETTE:
+                return "Select a valid color."
+            kit[role] = hx
+    for key, default, allowed in (("yoke",1,[0,1]),("loops",1,[0,1]),("hood",1,[1,2]),("legs",1,[1,2,3]),("lid",1,[0,1,2,3,4])):
+        value = q.get(key,str(default))
+        if value not in [str(i) for i in allowed]:
+            return "Select a valid style."
+        kit[key] = int(value)
+    dyes = {kit[r] for k in on for r in HD_ROLES[k] if not (r in ("pants","chevron","armBand") and kit[r] == "#f3f3f3")} - set(tack_palette(ME))
+    designs = [k for k in on if k not in t["own"]]
+    changed = any(kit[r] != old[r] for k in on if k in prev for r in HD_ROLES[k])
+    total = sum(tack_price(ME,TACK[k][1]) for k in designs) + len(dyes)*tack_price(ME,COLOR_PRICE)
+    total += fit_cost(ME,[k for k in on if k not in prev]) + (RECOLOR if changed else 0)
+    if str(total) != q.get("total"):
+        return "Price changed. Please review your kit."
+    if total > markers():
+        return "Not enough Markers."
+    if total:
+        mk_book(ME, -total, f"Tack Room · {h.name}")
+    t["own"].extend(designs)
+    t["colors"].extend(sorted(dyes))
+    h.fit = (ME,on,kit) if on else None
+    return f"{h.name} saved · {total} Markers spent."
+
+
 def tack_post(q):
     """Unlock a design or a color, or save one horse's kit. Returns the message for the page."""
     t = tack_of(ME)
+    if q.get("do") == "bundle":
+        return fit_bundle(q)
     if q.get("unlock") in TACK and q["unlock"] not in t["own"]:
         k = q["unlock"]; price = tack_price(ME, TACK[k][1])
         if markers() < price:
@@ -5670,6 +5730,8 @@ class H(BaseHTTPRequestHandler):
                     r["marquee"] = marquee_html(h.owner, mq_) if h and (mq_ := marquee_of(h.owner)) else ""
                     r["wraps"] = kit_of(h)["wraps"] if h and "wraps" in fitted(h) else ""   # shortcut: the gear it wears now, not on race night
                     r["mask"] = kit_of(h)["mask"] if h and "mask" in fitted(h) else ""
+                    if h and fitted(h):
+                        r["styles"] = {k: v for k,v in kit_of(h).items() if k in ("hood","legs","loops","yoke","maskEdge","wrapEdge","bike","leather","shell","lid","pants","pantStripe","chevron","armBand")}
                     if h and "harness" in fitted(h):                       # the horse's harness colors over its driver's silks
                         r["silks"] = [kit_of(h)["harness"], kit_of(h)["harness2"]]
                     if h:                                                  # the handicapper's pick, on what was known before the race
@@ -5693,11 +5755,18 @@ class H(BaseHTTPRequestHandler):
             flat = p.startswith("/replay2d/")
             rid = unquote(p[len("/replay2d/" if flat else "/replay/"):])
             path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mockups", "replay_pixel.html" if flat else "replay_hd2d.html")
+            story = c.STORIES.get(rid, {})
+            hd = (os.environ.get("TD_DYNASTY_HD", "1") == "1" and not flat and
+                  4 <= len(story.get("horses", [])) <= 10 and "classic" not in parse_qs(urlparse(self.path).query))
+            if hd:
+                path = os.path.join(os.path.dirname(path), "replay_dynasty.html")
             with open(path, encoding="utf-8") as f:
                 html_ = f.read().replace("<!--RACE_ID-->null", json.dumps(rid)).replace('"__RACE_ID__"', json.dumps(rid))
+            if hd:
+                html_ = html_.replace("/*GAME_VENUE*/''",json.dumps(story.get("venue","Harness Park")).replace("<",r"\u003c"),1)
             mine_names = {h.name for h in mine()}                         # your horse in this race, for the replay to tag
             me = next((r["name"] for r in c.STORIES.get(rid, {}).get("horses", []) if r["name"] in mine_names), "")
-            html_ = html_.replace('MY_NAME = "H2395"', f"MY_NAME = {json.dumps(me)}")
+            html_ = html_.replace('MY_NAME = "H2395"', 'MY_NAME = ' + json.dumps(me).replace('<',r'\u003c'))
             back = ("<a href='/' onclick=\"if(history.length>1){history.back();return false}\" style='position:fixed;top:env(safe-area-inset-top,0);"
                     "right:env(safe-area-inset-right,0);z-index:9999;padding:8px 14px;border-radius:0 0 0 10px;background:#000c;color:#fff;font:600 15px system-ui;text-decoration:none'>&larr; Back</a>")
             card = next_card()
