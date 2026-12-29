@@ -1227,6 +1227,9 @@ def page(title, body, foot=True, theme=None):
            f"<span class=when>Year {c.year_of(day)}, wk {day % c.YEAR + 1}{' <b style=color:#ff6f7d>DEV</b>' if DEV else ''}<br>{countdown()}</span></div>"
            f"<a href=/welcome class=brand><img src=/mock/brand/logo_text.png alt='Trot Dynasty'></a><div class=tright>"
            + ("<form method=post action=/advance class=inline><button name=days value=1>Post time</button></form>" if ME in CLOCK else "") + "</div></div>" + ("" if title == "Your barn" else plaque))
+    old_form = "<form method=post action=/advance class=inline>"
+    stamped = old_form + f"<input type=hidden name=week value={day}>"
+    top, body = top.replace(old_form, stamped), body.replace(old_form, stamped)
     under = plaque if title == "Your barn" else ""              # on the barn screen the Marquee sits under the heading
     if G.get("held"):
         under += "<div class=ev>Tonight's card is delayed. The results will post once the track sorts it out.</div>"
@@ -1776,10 +1779,10 @@ def welcome_page():
             f"<em>Year {c.year_of(day)}, week {day % c.YEAR + 1} · ${e.cash[ME]:,.0f}</em></div>"
             f"{race_banner()}<a class=enter href=/>Enter the barn</a></div>")
     return (f"<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'>"
-            f"<title>Trot Dynasty</title>{HEAD}{FONTS}<style>{CSS}{SKIN}{theme_css()}{LAUNCH_CSS}</style></head><body>{body}</body></html>")
+            f"<title>Trot Dynasty</title>{HEAD}{FONTS}<style>{CSS}{SKIN}{'' if public else theme_css()}{LAUNCH_CSS}</style></head><body>{body}</body></html>")
 
 
-def login_page(signup_, error="", local=False):
+def login_page(signup_, error="", local=False, public=False):
     """Log in, or make an account: every account is its own barn on the shared circuit."""
     claim = ("<label class=claim><input type=checkbox name=claim value=1 checked> Take over the existing playtest stable</label>"
              if signup_ and local and "user" not in P(0) else "")
@@ -1792,7 +1795,7 @@ def login_page(signup_, error="", local=False):
             f"<input name=pw type=password placeholder='Password' autocomplete={'new-password' if signup_ else 'current-password'} required>"
             f"{claim}<button class=enter>{'Start my stable' if signup_ else 'Log in'}</button></form>{other}</div>")
     return (f"<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'>"
-            f"<title>Trot Dynasty</title>{HEAD}{FONTS}<style>{CSS}{SKIN}{theme_css()}{LAUNCH_CSS}</style></head><body>{body}</body></html>")
+            f"<title>Trot Dynasty</title>{HEAD}{FONTS}<style>{CSS}{SKIN}{'' if public else theme_css()}{LAUNCH_CSS}</style></head><body>{body}</body></html>")
 
 
 LAUNCH_CSS = """
@@ -5618,6 +5621,14 @@ def reveal_page(name, taken=False):
 
 # ---------------------------------------------------------------- server
 LOCK = threading.Lock()
+RACING_NOW = threading.Event()
+BUSY_PAGE = """<!doctype html><html lang=en><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv=refresh content=2>
+<title>Post Time · Trot Dynasty</title><style>
+body{margin:0;background:#0d1c30;color:#fff;display:grid;place-items:center;min-height:90vh;font:17px/1.5 system-ui}
+main{max-width:26em;padding:28px}b{color:#ffce62;letter-spacing:.14em}h1{margin:.4em 0}progress{width:100%;accent-color:#ffce62}</style></head>
+<body><main><b>TROT DYNASTY</b><h1>Race night in progress</h1><progress aria-label="Races in progress"></progress>
+<p>The field is racing. This page will update automatically when the results are ready.</p></main></body></html>"""
 
 
 class H(BaseHTTPRequestHandler):
@@ -5625,6 +5636,9 @@ class H(BaseHTTPRequestHandler):
         pass
 
     def send(self, body, code=200, loc=None, cookie=None):
+        if code == 200 and len(body) > 5000000 and not hasattr(self,"_large_page") and getattr(self, "command", "") in ("GET","POST") and not cookie and not loc:
+            self._large_page = body
+            return
         self.send_response(code)
         if loc:
             self.send_header("Location", loc)
@@ -5674,13 +5688,48 @@ class H(BaseHTTPRequestHandler):
         return self.send("", 303, "/welcome", cookie=token)
 
     # requests arrive on their own threads but are handled one at a time: ME (and the whole world) is shared
+    def static_art(self, p):
+        if p.startswith("/mock/"):                          # design mockups: static files from mockups/
+            root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mockups")
+            path = os.path.normpath(os.path.join(root, p[len("/mock/"):]))
+            name = path
+            if not path.startswith(root + os.sep) or not os.path.isfile(path):   # nothing outside mockups/
+                return self.send("not found", 404)
+            kind = {".html": "text/html; charset=utf-8", ".png": "image/png", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".json": "application/json", ".wav": "audio/wav", ".mp3": "audio/mpeg", ".webp": "image/webp"}.get(os.path.splitext(name)[1], "application/octet-stream")
+            with open(path, "rb") as f:
+                data = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            return self.wfile.write(data)
+
     def do_GET(self):
+        path = urlparse(self.path).path
+        if path == "/login":
+            return self.send(login_page(False, public=True))
+        if path.startswith("/mock/"):
+            return self.static_art(path)
+        if path == "/post-time":
+            if RACING_NOW.is_set():
+                return self.send(BUSY_PAGE)
+            back = parse_qs(urlparse(self.path).query).get("back", [""])[0]
+            return self.send("", 303, back if back.startswith("/horse/") and not any(c in back for c in "\r\n") else "/results")
+        nav = self.headers.get("Sec-Fetch-Mode") == "navigate" or "text/html" in self.headers.get("Accept","")
+        if nav and RACING_NOW.is_set():
+            return self.send(BUSY_PAGE)
         with LOCK:
             self._get()
+        if hasattr(self, "_large_page"):
+            self.send(self._large_page)
 
     def do_POST(self):
+        if RACING_NOW.is_set() and urlparse(self.path).path == "/advance":
+            return self.send("", 303, "/post-time")
         with LOCK:
             self._post()
+        if hasattr(self, "_large_page"):
+            self.send(self._large_page)
 
     def _get(self):
         p = urlparse(self.path).path
@@ -5777,20 +5826,8 @@ class H(BaseHTTPRequestHandler):
             return self.send(horse_page(unquote(p.split("/")[2]), "enter" in parse_qs(urlparse(self.path).query)))
         if p.startswith("/career/"):
             return self.send(career_page(unquote(p.split("/")[2])))
-        if p.startswith("/mock/"):                          # design mockups: static files from mockups/
-            root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mockups")
-            path = os.path.normpath(os.path.join(root, p[len("/mock/"):]))
-            name = path
-            if not path.startswith(root + os.sep) or not os.path.isfile(path):   # nothing outside mockups/
-                return self.send("not found", 404)
-            kind = {".html": "text/html; charset=utf-8", ".png": "image/png", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".json": "application/json", ".wav": "audio/wav", ".mp3": "audio/mpeg", ".webp": "image/webp"}.get(os.path.splitext(name)[1], "application/octet-stream")
-            with open(path, "rb") as f:
-                data = f.read()
-            self.send_response(200)
-            self.send_header("Content-Type", kind)
-            self.send_header("Content-Length", str(len(data)))
-            self.end_headers()
-            return self.wfile.write(data)
+        if p.startswith("/mock/"):
+            return self.static_art(p)
         if p.startswith("/portrait/"):
             h = find_horse(unquote(p.split("/")[2]).removesuffix(".png"))
             if not h:
@@ -5916,15 +5953,24 @@ class H(BaseHTTPRequestHandler):
         if entries_closed() and ME != ADMIN and p in ("/entries", "/enter", "/scratch", "/order", "/tonic"):   # claims stay open until post time
             return self.send("", 303, back)                         # 7:55 to 8 PM: the program is final
         if p == "/advance" and ME in CLOCK:                       # the world clock: admin only
-            if q.get("days") == "run":
-                for _ in range(c.YEAR * 3):
-                    if tick():
+            # Stale pages and repeat submissions must never run another week.
+            if q.get("week") != str(G["day"]):
+                return self.send("", 303, "/results")
+            days = q.get("days", "1")
+            if days not in ("1","4","7","run"):
+                return self.send("Invalid advance.", 400)
+            back = q.get("back","")
+            dest = "/post-time" + ("?back=" + quote(back,safe="") if back.startswith("/horse/") else "")
+            RACING_NOW.set()
+            try:
+                self.send("",303,dest)
+                for _ in range(c.YEAR * 3 if days == "run" else int(days)):
+                    if tick() and days == "run":
                         break
-            else:
-                for _ in range(int(q.get("days", 1))):
-                    tick()
-            back = q.get("back", "")
-            return self.send("", 303, back if back.startswith("/horse/") else "/results")
+                flush()
+            finally:
+                RACING_NOW.clear()
+            return
         if p == "/admin/redraw" and ME == ADMIN:
             if c.CARD.get("day") != G["day"] or any(r.get("done") for r in c.CARD.get("races", [])):
                 return self.send(admin_page("No card to redraw: tonight's has started or none is drawn."))
