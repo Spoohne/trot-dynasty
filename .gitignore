@@ -30,3 +30,5 @@ mockups/brand/emblem/cache/
 research/encyclopedia/*.db*
 # the launch-scenario worlds: rebuilt by research/engine_lab/launch.py
 research/engine_lab/launch/
+
+.race-calls/

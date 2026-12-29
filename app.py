@@ -24,6 +24,7 @@ import threading
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
 import circuit as c
+import race_voice
 import names as _names
 import economy as e
 import sim
@@ -257,6 +258,7 @@ def flush():
                      "card": c.CARD, "drivers": c.DRIVER_STATS, "trades": e.trades, "rng": sim.rng.getstate()}, f)
         f.flush(); os.fsync(f.fileno())
     os.replace(SAVE + ".tmp", SAVE)
+    race_voice.after_save(c.STORIES)
     DIRTY[0] = False                                                          # only once the new save is in place: a failed write retries
 
 
@@ -5722,6 +5724,30 @@ class H(BaseHTTPRequestHandler):
             return self.send(login_page(False, public=True))
         if path.startswith("/mock/"):
             return self.static_art(path)
+        if path.startswith("/race-call/"):
+            if self.player() is None:
+                return self.send("", 403)
+            rid = unquote(path[len("/race-call/"):])
+            state, folder, times = race_voice.CALLS.get(rid, ("off", None, []))
+            clip = parse_qs(urlparse(self.path).query).get("clip", [None])[0]
+            if clip is None:
+                data = json.dumps(dict(state=state, times=times)).encode()
+                mime = "application/json"
+            else:
+                if state != "ready" or clip not in map(str, range(len(times))):
+                    return self.send("", 404)
+                try:
+                    data = (folder / (clip + ".wav")).read_bytes()
+                except OSError:
+                    return self.send("", 404)
+                mime = "audio/wav"
+            self.send_response(200)
+            self.send_header("Content-Type", mime)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "private, max-age=3600" if clip else "no-store")
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if path == "/post-time":
             if RACING_NOW.is_set():
                 return self.send(BUSY_PAGE)
@@ -6333,6 +6359,7 @@ if __name__ == "__main__":
     else:
         new_game()
     print("Playtest barn at http://localhost:8111  (Ctrl+C to stop; progress is saved every day)")
+    race_voice.start(c.STORIES)
     threading.Thread(target=race_nights, daemon=True).start()
     threading.Thread(target=saver, daemon=True).start()
     import signal
