@@ -388,6 +388,11 @@ def load(path=None):
     c.CLASS_RATING.update({k: v for k, v in s["class"].items() if k in c.CLASS_RATING})   # the sheet may have changed since the save
     e.groomed.clear(); e.groomed.update(s.get("groomed", {}))
     c.STORIES.clear(); c.STORIES.update(s.get("stories", {}))
+    for h in G["horses"]:
+        if h.owner in s["human"]:
+            for r in getattr(h, "results", ()):
+                if r.get("race_id") in c.STORIES:
+                    c.STORIES[r["race_id"]]["player_start"] = True
     c.RECORDS.clear(); c.RECORDS.update(s.get("records", {}))
     if not c.RECORDS:                                                         # saves from before course records: start them from the races kept
         for st_ in c.STORIES.values():
@@ -1779,7 +1784,7 @@ def welcome_page():
             f"<em>Year {c.year_of(day)}, week {day % c.YEAR + 1} · ${e.cash[ME]:,.0f}</em></div>"
             f"{race_banner()}<a class=enter href=/>Enter the barn</a></div>")
     return (f"<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'>"
-            f"<title>Trot Dynasty</title>{HEAD}{FONTS}<style>{CSS}{SKIN}{'' if public else theme_css()}{LAUNCH_CSS}</style></head><body>{body}</body></html>")
+            f"<title>Trot Dynasty</title>{HEAD}{FONTS}<style>{CSS}{SKIN}{theme_css()}{LAUNCH_CSS}</style></head><body>{body}</body></html>")
 
 
 def login_page(signup_, error="", local=False, public=False):
@@ -4033,8 +4038,15 @@ def results_page(qs=None):
     nights with the arrows or the picker. What's revealed stays revealed in this browser."""
     qs = qs or {}
     nights = sorted({r["day"] for h in mine() for r in getattr(h, "results", [])}, reverse=True)
+    pending = [h.name for h in mine() if (race := on_card(h)) and not race_off(race)]
+    notice = ""
+    if pending and not qs.get("day"):
+        notice = (f"<div class=card><b>Next card · Week {G['day'] % c.YEAR + 1}</b>"
+                  f"<p>{esc(', '.join(pending))}</p>"
+                  + ("Post time runs this card. " if ME in CLOCK else "")
+                  + "Watch appears beside each result after the race. <a href='/program'>View program</a></div>")
     if not nights:
-        return page("Results", "<p>None of yours has raced yet.</p>")
+        return page("Results", notice or "<p>None of yours has raced yet.</p>")
     try:
         day = int(qs.get("day", nights[0]))
     except ValueError:
@@ -4072,7 +4084,7 @@ def results_page(qs=None):
                      f"<span class=pmid><a href='/horse/{urlname(h.name)}'><b>{esc(h.name)}</b></a> <span class=sub>{esc(r['race'])}, ${r['purse']:,}</span>"
                      f"<span class='ptrip spoil'>{esc(trip)}, {esc(r['finish'])}</span></span>"
                      f"<span class=pright><span class=rbtns>"
-                     + (f"<a class='btn sec rbtn' href='/replay/{r['race_id']}'>Watch</a>" if r.get("race_id") in c.STORIES else "")
+                     + (f"<a class='btn sec rbtn' href='/replay/{r['race_id']}'>Watch</a>" if r.get("race_id") in c.STORIES else "<small class=sub>Replay expired</small>")
                      + f"<button class='rbtn' onclick='reveal(this)'>Result</button></span>"
                      f"<span class='spoil rres'><span class='rfin{' rwin' if p == 1 else ''}'>{nth}</span> <span class=rtime>{c.mile_time(r['time'])}</span>"
                      + (f"<span class=won>${r['won']:,.0f}</span>" if r["won"] else "")
@@ -4082,7 +4094,7 @@ def results_page(qs=None):
     idle = [h.name for h in mine() if h not in {x for x, _ in rs} and not h.retired] if day == nights[0] else []
     if idle:
         body += f"<p class=sub style='margin-top:14px'>Didn't race: {esc(', '.join(idle))}</p>"
-    body = nav + body
+    body = notice + nav + body
     body += "<script>function fullOrder(id){const e=document.getElementById('fo-'+id);if(e)e.style.display='flex'}</script>"
     body += ("<script>const K='revealed';let seen=[];try{seen=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}"
              "function show(row){row.classList.add('shown');const b=row.querySelector('button.rbtn');if(b)b.remove();"
@@ -5961,6 +5973,7 @@ class H(BaseHTTPRequestHandler):
                 return self.send("Invalid advance.", 400)
             back = q.get("back","")
             dest = "/post-time" + ("?back=" + quote(back,safe="") if back.startswith("/horse/") else "")
+            started = time.monotonic()
             RACING_NOW.set()
             try:
                 self.send("",303,dest)
@@ -5970,6 +5983,7 @@ class H(BaseHTTPRequestHandler):
                 flush()
             finally:
                 RACING_NOW.clear()
+                print(f"Post time: {time.monotonic()-started:.2f}s, {len(c.STORIES)} replays retained", flush=True)
             return
         if p == "/admin/redraw" and ME == ADMIN:
             if c.CARD.get("day") != G["day"] or any(r.get("done") for r in c.CARD.get("races", [])):

@@ -181,7 +181,7 @@ def pick_venue(name, track, field, i):
     return vs[(i + DAY[0]) % len(vs)]
 UNFILLED = []            # races that couldn't be made even with fillers (should stay empty)
 DAY = [0]                # the circuit's current day, for stamping results
-STORIES = {}             # race id -> story (how the race unfolded, for the replay); last ~400 kept
+STORIES = {}             # race id -> story (how the race unfolded, for the replay); latest 400 plus player starts
 RECORDS = {}             # track -> course records: the fastest leader's time at the quarter, half, three-quarters and wire
 
 
@@ -1213,7 +1213,7 @@ def run_race(r, alive, log):
         h.results[-1]["race_id"] = rid
         h.results[-1]["venue"] = v["name"]
         raced.add(h.id)
-    STORIES[rid] = dict(story, id=rid, name=race_title(group, name), purse=vpurse, day=DAY[0], venue=v["name"],
+    STORIES[rid] = dict(story, id=rid, player_start=any(h.owner in HUMAN for h in order), name=race_title(group, name), purse=vpurse, day=DAY[0], venue=v["name"],
                         passing=v.get("passing", False))
     STORIES[rid]["records"] = set_records(v["id"], STORIES[rid]["quarters"][1:])   # each track keeps its own records
     drove(order, STORIES[rid]["horses"], year_of(DAY[0]))
@@ -1222,7 +1222,8 @@ def run_race(r, alive, log):
         if ENGINE == "outcome":                                    # RaceGod's ledger (racegod/audit.py): what the engine decided
             row["why"] = h.why
     for old in list(STORIES)[:-400]:
-        del STORIES[old]
+        if not STORIES[old].get("player_start"):
+            del STORIES[old]
     if tag:
         for h in field:
             h.ran_claimer = 1
