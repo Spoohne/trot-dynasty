@@ -2065,16 +2065,31 @@ def login_page(signup_, error="", local=False, public=False):
     claim = ("<label class=claim><input type=checkbox name=claim value=1 checked> Take over the existing playtest stable</label>"
              if signup_ and local and "user" not in P(0) else "")
     other = ("<p class=alt>Have an account? <a href=/login>Log in</a></p>" if signup_ else "<p class=alt>New here? <a href=/signup>Make an account</a></p>")
-    body = (f"<div class=launch><div class=sky><div class=in><img class=lg src=/mock/brand/logo_text.png alt='Trot Dynasty'>"
-            f"<img class=tr src=/mock/brand/title_trotter.png alt=''></div></div><div class=tag>Breed · Race · Win</div>"
+    body = (f"<div class='launch paddock'><div class=sky><div class=in><img class=lg src=/mock/brand/wheel-type.svg alt='Trot Dynasty'>"
+            f"</div></div><div class=tag>Breed · Race · Win</div>"
             f"<form method=post action={'/signup' if signup_ else '/login'} class='away auth'><small>{'Make your stable' if signup_ else 'Welcome back'}</small>"
             + (f"<p class=err>{esc(error)}</p>" if error else "")
             + "<input name=user placeholder='Name' autocomplete=username autocapitalize=off required>"
             f"<input name=pw type=password placeholder='Password' autocomplete={'new-password' if signup_ else 'current-password'} required>"
             f"{claim}<button class=enter>{'Start my stable' if signup_ else 'Log in'}</button></form>{other}</div>")
     return (f"<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'>"
-            f"<title>Trot Dynasty</title>{HEAD}{FONTS}<style>{CSS}{SKIN}{'' if public else theme_css()}{LAUNCH_CSS}</style></head><body>{body}</body></html>")
+            f"<title>Trot Dynasty</title>{HEAD}{FONTS}<style>{CSS}{SKIN}{'' if public else theme_css()}{LAUNCH_CSS}{PADDOCK_CSS}</style></head><body>{body}</body></html>")
 
+
+PADDOCK_CSS = """
+.paddock{background:#081526;min-height:100svh;box-sizing:border-box;--scene:min(100vw,58svh,560px)}
+.paddock .sky{background:none;min-height:0;height:var(--scene);image-rendering:auto}
+.paddock .sky:after{display:none}
+.paddock .sky .in{height:100%;width:var(--scene);margin:auto;box-sizing:border-box;display:block;padding:0;background:url(/mock/brand/first-light.png) center/contain no-repeat}
+.paddock .sky .in:before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#081526,transparent 10%),linear-gradient(90deg,#081526,transparent 4%,transparent 96%,#081526)}
+.paddock .sky .lg{position:absolute;left:50%;transform:translateX(-50%);margin:0;top:3%;width:65%;filter:drop-shadow(0 4px #061224)}
+@media(max-aspect-ratio:1/1){.paddock .sky .in:before{background:linear-gradient(0deg,#081526,transparent 10%)}}
+.paddock .tag{position:relative;z-index:2;color:#ffdfae;font-size:12px;margin:-6px 0 18px}
+.paddock .auth{box-sizing:border-box;margin:auto;width:min(92%,390px);background:#10253b;border:1px solid #38516a;border-top:3px solid #e76743;padding:18px 20px;box-shadow:0 6px #030e1c}
+.paddock .auth small{color:#ffedc8}
+.paddock .auth input[name]{font-size:16px;background:#081728;color:white;border:1px solid #476078}
+.paddock .auth button{color:#081728;background:#ffcf86;border:0;border-bottom:4px solid #bd7241;text-shadow:none;margin:0}
+"""
 
 LAUNCH_CSS = """
 .auth{display:grid;gap:10px}.auth input[name]{width:100%;box-sizing:border-box;padding:12px}.auth .enter{width:100%;cursor:pointer}
@@ -6018,7 +6033,7 @@ class H(BaseHTTPRequestHandler):
             name = path
             if not path.startswith(root + os.sep) or not os.path.isfile(path):   # nothing outside mockups/
                 return self.send("not found", 404)
-            kind = {".html": "text/html; charset=utf-8", ".png": "image/png", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".json": "application/json", ".wav": "audio/wav", ".mp3": "audio/mpeg", ".webp": "image/webp"}.get(os.path.splitext(name)[1], "application/octet-stream")
+            kind = {".svg": "image/svg+xml", ".html": "text/html; charset=utf-8", ".png": "image/png", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".json": "application/json", ".wav": "audio/wav", ".mp3": "audio/mpeg", ".webp": "image/webp"}.get(os.path.splitext(name)[1], "application/octet-stream")
             with open(path, "rb") as f:
                 data = f.read()
             self.send_response(200)

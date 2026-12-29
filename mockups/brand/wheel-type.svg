@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 528 182" fill="#ffedc8">
+<title>Trot Dynasty</title>
+<defs>
+<path id="tee" d="M0 0H110V33H94L89 23H71V78L82 81V96H28V81L39 78V23H21L16 33H0Z"/>
+<path id="y" d="M0 0H32V10H26L37 29L48 10H42V0H72V10H66L45 43V58L53 60V70H19V60L27 58V43L6 10H0Z"/>
+</defs>
+<g transform="translate(8 4) skewX(-5)">
+<path fill="#e76743" d="M6 28h22v8H6zm-2 15h24v8H4zM2 58h26v8H2zm480-30h22v8h-22zm0 15h24v8h-24zm0 15h26v8h-26z"/>
+<use href="#tee" x="36"/>
+<path fill-rule="evenodd" d="M154 0H236L256 16V45L238 56L252 78L263 81V96H223L202 60H194V79L202 82V96H154V81L163 78V18L154 15ZM194 20V42H219L225 37V25L219 20Z"/>
+<g transform="translate(317 48)">
+<circle r="49" fill="#e76743"/><circle r="38" fill="#0d1e32" stroke="#ffedc8" stroke-width="5"/>
+<path stroke="#ffedc8" stroke-width="3.8" d="M-36 0H36M0-36V36M-25-25L25 25M-25 25L25-25M-33-14L33 14M-33 14L33-14M14-33L-14 33M-14-33L14 33"/>
+<circle r="10" fill="#e76743"/><circle r="4"/>
+</g>
+<use href="#tee" x="374"/>
+</g>
+<g transform="translate(14 110)" fill-rule="evenodd">
+<path d="M0 0H48L64 14V56L48 70H0V60L7 58V12L0 10ZM26 14V56H39L45 50V20L39 14Z"/>
+<use href="#y" x="66"/>
+<path d="M141 0H168L193 41V12L186 10V0H217V10L210 12V70H190L165 29V58L172 60V70H141V60L148 58V12L141 10Z"/>
+<path d="M218 70V60L224 58L241 0H269L286 58L292 60V70H260V60L266 58L264 50H244L242 58L248 60V70ZM247 38H261L254 13Z"/>
+<path d="M297 12L309 0H353V22H340L337 14H317L314 17V24L344 34L355 43V58L343 70H296V47H310L313 56H334L337 53V47L307 37L297 28Z"/>
+<use href="#tee" transform="translate(360 0) scale(.6 .73)"/>
+<use href="#y" x="430"/>
+</g></svg>
