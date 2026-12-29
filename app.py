@@ -1354,6 +1354,127 @@ MENU_CSS = """
 [data-menu] .tabs a{letter-spacing:0}
 }
 
+
+/* Keep the earned stable marquee on the same sightline as the game clock. */
+[data-menu] .top:has(.mqbar){grid-template-columns:auto minmax(0,1fr) minmax(300px,42%) auto}
+[data-menu] .top .mqbar{grid-area:1/3;margin:0;min-width:0;width:100%;max-width:448px;justify-self:center}
+[data-menu] .top .tright{grid-row:1;grid-column:-2}
+[data-menu=barn]>.top{margin-bottom:15px}
+.w:is([data-menu=market],[data-menu=work],[data-menu=manage],[data-menu=book],[data-menu=breed]){max-width:1140px}
+[data-menu] .hmenu{flex-wrap:wrap}
+[data-menu] .hmenu a{white-space:normal}
+.workgrid,.salegrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px 24px;align-items:start}
+.workgrid>section,.salegrid>section{grid-area:1/1/4;min-width:0}
+.workgrid>aside,.salegrid>aside,.workgrid>.learn{grid-column:2;min-width:0}
+.orders,.learn,.prefs,.directory section{margin:0;padding:14px;background:#15253c;border-top:2px solid #344b66}
+.learn>summary,.orders>summary,.offer>summary{align-items:center;padding:0;border:none;letter-spacing:.02em;text-transform:none;min-height:26px;font-size:16px}
+.orders .mact{flex-wrap:wrap}
+.orders .mact button,.orders .mact a{box-sizing:border-box;font-size:13px}
+.orders[open]>summary,.learn[open]>summary{margin-bottom:10px}
+.workhead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:19px}
+.workhead span,.workhead a{font-size:14px;color:#c5d5e8}
+.todo{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.todo a,.backmare{display:inline-block;padding:8px 10px;background:#162940;color:#dceafe;font-size:14px;border-bottom:2px solid #465f80;text-decoration:none}
+.todo a:hover,.backmare:hover,.directory a.mi:hover{background:#233d5e}
+.workgrid .ts{display:grid;grid-template-columns:94px minmax(0,1fr);align-items:center;gap:8px 14px;scroll-margin-top:14px}
+.workgrid .ts:target{outline:2px solid #ffbd42}
+.ts>.sheet,.ts>.stageln,.ts>.didnote{grid-column:1/-1;margin:0}
+.ts .sheet .go{order:3;padding:10px}
+.ts .sheet:not(:has(input[value=train]:checked)) .foc:has(label){display:none}
+.ts .sheet .foc label{padding:7px 12px}
+.ts .sheet .foc label:has(:focus-visible){outline:2px solid white}
+.ts .bbars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px}
+.salegrid .pickers{display:grid;grid-template-columns:1.35fr 1fr 1.3fr 1fr;margin-top:0}
+.salegrid .mkt .row{align-items:center}
+.salegrid .mkt .row>div:last-child{flex-basis:175px!important}
+.salegrid .mkt .row>div:last-child .sub{font-size:14px!important}
+.salegrid .mkt .sbars{grid-template-columns:repeat(2,minmax(0,1fr))}
+.offer summary{background:#112138;color:#ffc55d;justify-content:center;gap:8px;border:1px solid #cfa04f;padding:5px}
+.offer .bidf input[type=number]{box-sizing:border-box}
+.offer .bidok{padding:6px 0;font-size:14px}
+.salegrid aside .card button{font-size:14px}
+.directory{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.directory section:first-child{grid-row:span 2}
+.directory h2{margin:0 0 6px;font-size:16px}
+.directory .mi{position:relative;gap:3px;padding:12px 22px 12px 4px;color:#eef4fd;text-decoration:none}
+.directory .mi:after{content:"›";position:absolute;top:calc(50% - 13px);right:5px;font-size:21px;color:#f2bb5f}
+.directory .mi b{text-transform:none;letter-spacing:0}
+.directory .mi:last-child{border:0}
+.prefs{margin-top:16px}
+.prefs .row{justify-content:space-between;gap:8px;flex-wrap:wrap}
+.prefs .learn{margin-top:10px;padding:8px 0}
+[data-menu] .stock{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px}
+.stock>.card,.stock>article .card{margin:0}
+.stock>article>.sub{margin:6px 0!important}
+.stock .brow{gap:14px;overflow-wrap:anywhere}
+.stock .bname{display:block}
+[data-menu] .pager{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+[data-menu] .pager .pg{padding:7px}
+@media(max-width:960px){
+.workgrid,.salegrid{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.salegrid>aside{order:2}
+.workgrid .orders,.workgrid .learn,.salegrid .learn{padding:8px 12px}
+[data-menu] .top:has(.mqbar){grid-template-columns:auto 1fr auto}
+[data-menu] .top .mqbar{grid-area:2/1/3/-1}
+[data-menu] .top{row-gap:6px}
+}
+@media(max-width:680px){
+.directory{display:block}
+.directory section,.prefs{margin:0 0 10px;padding:10px}
+.directory .mi{padding-block:9px}
+.directory .mi b{font-size:16px}
+[data-menu=market] .hmenu,[data-menu=claims] .hmenu,[data-menu=shop] .hmenu,[data-menu=upgrade] .hmenu,[data-menu=sponsors] .hmenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.salegrid .pickers{grid-template-columns:repeat(2,minmax(0,1fr))}
+.salegrid .mkt .row{flex-wrap:wrap}
+.salegrid .mkt .row>div:last-child{flex:1 0 100%!important;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.salegrid .mkt .row>div:last-child .tier{margin:0!important}
+.salegrid .mkt .offer{flex-basis:100%;margin:0}
+.workgrid .ts{grid-template-columns:86px minmax(0,1fr);padding:10px;gap:8px 14px}
+.ts .bbars{display:block}
+.ts .sheet .foc{gap:4px}
+.ts .sheet .foc span{width:100%}
+.ts .sheet .foc label{flex:auto;text-align:center;padding:8px 3px}
+.ts .sheet .pick span{font-size:12px;letter-spacing:0}
+.ts .bname .age{display:block}
+[data-menu] .hmenu a{font-size:12px;padding-inline:3px}
+[data-menu=breed] .stock .brow{flex-wrap:wrap}
+[data-menu=breed] .stock .brow>div:last-child:not(:empty):not([style]){flex:1 0 100%;text-align:right}
+[data-menu] .workhead{font-size:16px}
+[data-menu] .sbars{grid-template-columns:1fr}
+}
+
+
+select.todo{display:block;border:1px solid #465f80;background:#162940;color:#eef4fd;font:inherit;box-sizing:border-box;width:100%;padding:9px 12px}
+.directory .mi{box-shadow:none;border:0;border-bottom:1px solid #33475e;background:transparent}
+.directory .mi .sub{line-height:1.35}
+.workgrid .ts .bname{flex-wrap:wrap;gap:4px}
+.workgrid .ts .bname a{text-decoration:none}
+.workgrid .ts .bname a:hover{text-decoration:underline}
+.workgrid .ts .row{min-width:0}
+.salegrid .mkt .sbars{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+[data-menu] .top .mkbar{margin:0}
+@media(max-width:680px){
+[data-menu] .hmenu:has(a[href="/market"]){display:flex}
+[data-menu] .hmenu:has(a[href="/market"]) a{flex:1 0 27%}
+[data-menu] .hmenu:has(a[href="/market"]) a:nth-last-child(-n+2){flex-grow:2}
+.workgrid .ts .pcol{align-self:start}
+.workgrid .ts .bbars .stat{min-width:14px}
+.workgrid .ts .bbars .sub{width:46px!important}
+.workgrid .ts .bbars .row{gap:4px!important}
+.workgrid .ts .bbars .gd{font-size:11px;min-width:0}
+[data-menu=breed] .stock .brow>div[style]{min-width:140px!important}
+[data-menu] .pager .pg{padding:5px}
+}
+@media(max-width:365px){
+.workgrid .ts{grid-template-columns:65px minmax(0,1fr)}
+.workgrid .ts .sq{width:60px!important;height:60px!important}
+.workgrid .ts .sheet{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+[data-menu] .top .brand img{height:34px}
+[data-menu] .top{column-gap:4px}
+[data-menu] .top .tleft{font-size:12px}
+[data-menu] .top .money{font-size:15px}
+}
+
 """
 
 
@@ -1375,13 +1496,14 @@ def page(title, body, foot=True, theme=None):
         if boom:
             P()["mq_boom"] = won                                              # once per winning night (kept at the next save)
         plaque = f"<div class=mqbar>{marquee_html(ME, mq, href=f'/barn/{ME}', boom=boom, big=False)}</div>"
+    layout = {"Your barn":"barn", "Find a race":"finder", "Results":"results", "Tonight's program":"program",
+              "Training":"work", "Manage":"manage", "Sale board":"market", "Breeding":"breed",
+              "Stud book":"book", "Breed":"cross", "Claimers":"claims", "Barn upgrades":"upgrade",
+              "Shop":"shop", "Sponsor a stake":"sponsors"}.get(title)
     top = (f"<div class=top><div class=tleft><span class=money>${e.cash[ME]:,.0f}</span>" + (f"<a href=/shop#markers class=mkbar>{mk_tag(markers())}</a>" if markers() else "") +
            f"<span class=when>Year {c.year_of(day)}, wk {day % c.YEAR + 1}{' <b style=color:#ff6f7d>DEV</b>' if DEV else ''}<br>{countdown()}</span></div>"
            f"<a href=/welcome class=brand><img src=/mock/brand/logo_text.png alt='Trot Dynasty'></a><div class=tright>"
-           + ("<form method=post action=/advance class=inline><button name=days value=1>Post time</button></form>" if ME in CLOCK else "") + "</div></div>" + ("" if title == "Your barn" else plaque))
-    layout = {"Your barn":"barn", "Find a race":"finder", "Results":"results", "Tonight's program":"program"}.get(title)
-    if layout and plaque:
-        top = top.removesuffix(plaque)
+           + ("<form method=post action=/advance class=inline><button name=days value=1>Post time</button></form>" if ME in CLOCK else "") + "</div>" + (plaque if layout else "") + "</div>" + ("" if layout else plaque))
     old_form = "<form method=post action=/advance class=inline>"
     stamped = old_form + f"<input type=hidden name=week value={day}>"
     top, body = top.replace(old_form, stamped), body.replace(old_form, stamped)
@@ -1389,8 +1511,7 @@ def page(title, body, foot=True, theme=None):
     heading = esc(title)
     if layout == "barn" and P().get("stable"):
         heading = f"<a href='/barn/{ME}'>{esc(P()['stable'])}</a>"
-    if layout == "barn" and plaque:
-        body = body.replace("</aside>", f"<details class=identity><summary>Stable banner</summary>{plaque}</details></aside>", 1)
+    heading = "" if layout == "barn" and plaque else f"<h1>{heading}</h1>"
     if G.get("held"):
         under += "<div class=ev>Tonight's card is delayed. The results will post once the track sorts it out.</div>"
     cur = TAB_OF.get(title, "barn")
@@ -1401,7 +1522,7 @@ def page(title, body, foot=True, theme=None):
         f"{f'<span class=tbadge>{todo}</span>' if key == 'train' and todo else ''}</a>"
         for key, href, label, icon in TABS) + "</nav>") if foot else ""
     return (f"<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'>"
-            f"<title>{esc(title)} · Trot Dynasty</title>{HEAD}{FONTS}{MQ_CSS}<style>{CSS}{SKIN}{theme_css()}{MENU_CSS if layout else ''}</style>{ASK_JS}</head>{bodytag}<div class=w data-menu='{layout or ''}'>{top}<h1>{heading}</h1>{under}{body}</div>{tabs}</body></html>")
+            f"<title>{esc(title)} · Trot Dynasty</title>{HEAD}{FONTS}{MQ_CSS}<style>{CSS}{SKIN}{theme_css()}{MENU_CSS if layout else ''}</style>{ASK_JS}</head>{bodytag}<div class=w data-menu='{layout or ''}'>{top}{heading}{under}{body}</div>{tabs}</body></html>")
 
 
 def youngsters(o=None):
@@ -1530,14 +1651,6 @@ def setup_tonight(o, auto=False):
     return n_e, n_s
 
 
-def train_banner():
-    n = len(unworked())
-    if not n or entries_closed():
-        return ""
-    return (f"<a href=/training style='display:block;margin:8px 0;padding:10px 12px;border-radius:6px;background:#e8a33a;color:#111;"
-            f"font-weight:700;text-decoration:none'>{n} youngster{'s' if n != 1 else ''} not worked today ›</a>")
-
-
 JOB_NOTE = {"jog": "<b>Jogged today.</b> Ticking over.", "train": "<b>Trained today</b>, focus on {focus}.",
             "school": "<b>Break work today</b>: harness and gait.", "out": "<b>Turned out.</b> A day off; freshness comes back."}
 FOCUS_NAME = {"late_speed": "Speed", "stamina": "Stam", "early_speed": "Gate", "gait": "Manners"}   # Speed is the card's Speed (the kick); gate speed trains but isn't on the card
@@ -1578,42 +1691,45 @@ def day_sheet(h, back="/training"):
 
 def training_page():
     ys = youngsters()
-    done = sum(worked(h) for h in ys)
+    pending = unworked()
+    ys.sort(key=lambda h: h not in pending)
     rows = ""
-    for h in ys:
+    for i, h in enumerate(ys):
         foal = h in e.nursery
         what = ("yearling " if foal else f"{h.age}yo ") + sex_word(h)
         bars = card_bars(h)
-        rows += (f"<div class='card brow hc ts' style='--tc:{TIER_RGB[tier_base(h)]}'><div class=pcol>{square_portrait(h)}</div><div style='flex:1;min-width:0'>"
+        rows += (f"<div class='card brow hc ts' id=work{i} style='--tc:{TIER_RGB[tier_base(h)]}'><div class=pcol>{square_portrait(h)}</div><div style='flex:1;min-width:0'>"
                  f"<div class=bname><a href='/horse/{urlname(h.name)}'>{esc(h.name)}</a><span class=age>{what}</span></div>"
                  f"<div class=bbars>{bars}</div>"
                  + ("" if foal else f"<div class=row style='gap:4px 10px;margin-top:4px;flex-wrap:wrap'>{condition(h)}</div>")
-                 + day_sheet(h) + "</div></div>")
-    again = [h for h in unworked() if set_of(h)]
+                 + "</div>" + day_sheet(h, back="/training#work0") + "</div>")
+    again = [h for h in pending if set_of(h)]
     # Standing orders: one card either way. With the pass it works every saved set in a tap and covers nights away;
     # without it, the same list with the manual button, so a free barn sees what the pass does where the chore is.
     word = lambda st: JOB_WORD[st[0]] + (" · " + FOCUS_NAME[st[1]] if st[0] == "train" else "")
     srows = "".join(f"<div class='mrow{' done' if worked(h) else ''}'><img class=mpic src='/portrait/{urlname(h.name)}.png' width=30 height=30 loading=lazy alt='' style='border-color:{TIER_RGB[tier_base(h)]}'>"
-                    f"<span class=mname><b>{esc(h.name)}</b><small>{'yearling' if h in e.nursery else f'{h.age}yo'}{' · <i>&#10003; done today</i>' if worked(h) else ''}</small></span>"
-                    f"<span class=sub>{word(set_of(h)) if set_of(h) else 'no set yet'}</span></div>" for h in ys)
+                    f"<span class=mname><a href='#work{i}'><b>{esc(h.name)}</b></a><small>{'yearling' if h in e.nursery else f'{h.age}yo'}{' · <i>&#10003; done today</i>' if worked(h) else ''}</small></span>"
+                    f"<span class=sub>{word(set_of(h)) if set_of(h) else 'no set yet'}</span></div>" for i, h in enumerate(ys))
     if has_pass(ME):
-        line = "Each horse's last set, saved from its day sheet below. Your manager works them all in a tap, and runs them for you on nights you're away."
+        line = "Your manager repeats saved sets for available horses and covers nights away."
         act = f"<form method=post action=/sets class=inline style='flex:1'><button name=do value=deploy{'' if again else ' disabled'}>Work the sets ({len(again)})</button></form>"
     else:
-        line = (f"Each horse's last set, saved from its day sheet below. Repeat them by hand here, or let a manager run them "
-                f"every night, away or not, with the Season Pass.")
+        line = "Repeat saved sets for available horses. The Season Pass also covers nights away."
         act = (f"<form method=post action=/job class=inline style='flex:1'><input type=hidden name=h value='*'><input type=hidden name=j value=repeat>"
                f"<button class=sec{'' if again else ' disabled'}>Repeat yesterday for all ({len(again)})</button></form><a class='btn sec' href=/guide>Season Pass</a>")
-    repeat_all = (f"<div class='card hc mgr' style='--tc:#c9922e'><div class=mhead><b>Standing orders</b>"
-                  f"<span class='pchip{' lit' if again else ''}'>{len(again)} to work</span></div><div class=sub>{line}</div>"
-                  f"<div class=mgrid><div class='mrow mh'><span></span><span>Horse</span><span>Set</span></div>{srows}</div><div class=mact>{act}</div></div>") if ys else ""
-    body = (train_banner() + f"<div class=stablehead><h2>Day sheet <span class='stallct st-grn'>{done}/{len(ys)}</span></h2></div>" + repeat_all +
-            "<div class=sub style='margin:-4px 0 8px'>Yearlings, 2 and 3-year-olds: one job a day, your call. The stable jogs any you don't get to.</div>"
+    repeat_all = (f"<details class='orders mgr'><summary>Standing orders"
+                  f"<span class='pchip{' lit' if again else ''}'>{len(again)} ready</span></summary><div class=sub>{line}</div>"
+                  f"<div class=mgrid><div class='mrow mh'><span></span><span>Horse</span><span>Set</span></div>{srows}</div><div class=mact>{act}</div></details>") if ys else ""
+    jumps = "".join(f"<option value=work{i}>{esc(h.name)}</option>" for i, h in enumerate(ys) if h in pending)
+    queue = (f"<select class=todo aria-label='Jump to an unworked horse' onchange='if(this.value)location.hash=this.value'>"
+             f"<option value=''>Choose a horse to work</option>{jumps}</select>") if jumps else ""
+    body = (f"<div class=workgrid><aside>{repeat_all}</aside><section><div class=workhead>Day sheet <span>{len(pending)} left today</span></div>"
+            + queue + "<p class=sub>One job per youngster. The stable jogs anyone you skip.</p>"
             + (rows or "<div class=card><div class=sub>No youngsters in the barn. Yearlings come from your broodmares; 2 and 3-year-olds race here.</div></div>")
-            + f"<div class=card><div class=sub>A yearling comes up in stages: {e.BREAK_WEEKS} weeks of <b>Break</b> to get it used to the harness, then "
+            + f"</section><details class=learn><summary>Training guide</summary><div class=sub>A yearling comes up in stages: {e.BREAK_WEEKS} weeks of <b>Break</b> to get it used to the harness, then "
               f"{e.JOG_WEEKS} weeks of <b>Jog</b>. Then <b>Train</b> opens. Pick a focus and it improves that stat. "
               "Training tires a horse, so give it a <b>Turn out</b> day to rest. "
-              "Matured horses are trained automatically.</div></div>")
+              "Matured horses are trained automatically.</div></details></div>")
     return page("Training", body)
 
 
@@ -1991,7 +2107,8 @@ def more_page():
     def item(href, name, note, live=True):
         return (f"<a class=mi href={href}><b>{name}</b><span class=sub>{note}</span></a>" if live
                 else f"<div class='mi off'><b>{name}</b><span class=sub>{note}</span></div>")
-    groups = (("Racing", [item("/results", "Results", "last night's starts for your horses"),
+    groups = (("Racing", [item("/results", "Results & replays", "watch your starts or reveal the finish"),
+                          item("/entries", "Find a race", "enter a horse on the next card"),
                           item("/stakes", "Stakes & Crown", "stakes, memorials, the Crown and its champions"),
                           item("/program", "Tonight's program", "every race on the card: fields, form, morning lines, claims"),
                           item("/guide", "Compendium", "how the circuit works, what a horse's card means, and the craft of winning")]),
@@ -1999,7 +2116,7 @@ def more_page():
                                item("/archive", "History and search", "every horse and season on record")]),
               ("Your operation", [item("/earnings", "Earnings", "where your money came from and went"),
                                   item("/crest", "Barn identity", "build your emblem, Marquee, name and title")]))
-    body = "".join(f"<div class=secbar>{g}</div>" + "".join(items) for g, items in groups)
+    body = "<div class=directory>" + "".join(f"<section><h2>{g}</h2>" + "".join(items) + "</section>" for g, items in groups) + "</div><section class=prefs>"
     cur = P().get("skin", "clubhouse")
     body += ("<div class=secbar>Theme</div><div class=themes>" + "".join(
         f"<a href='/skin?s={k}' class='{'on' if k == cur else ''}' style='--sw:{THEMES[k].split(';')[1].split(':')[1] if THEMES[k] else '#111a2b'};"
@@ -2018,10 +2135,10 @@ def more_page():
     body += (f"<div class=secbar>Account</div><div class=row style='padding:8px 0'><span class=sub>Signed in as {esc(P().get('user', '?'))}</span>"
              "<form method=post action=/logout class=inline><button class=sec>Log out</button></form></div>")
     if ME == ADMIN:
-        body += ("<div class=secbar>Playtest</div><div class=row style='padding:8px 0'><a class='btn sec' href=/admin>Admin desk</a>"
+        body += ("<details class=learn><summary>Playtest</summary><div class=row style='padding:8px 0'><a class='btn sec' href=/admin>Admin desk</a>"
                  "<form method=post action=/advance class=inline><button class=sec name=days value=7>+7 weeks</button></form>"
-                 "<form method=post action=/advance class=inline><button class=sec name=days value=run>Run until something happens</button></form></div>")
-    return page("Manage", body)
+                 "<form method=post action=/advance class=inline><button class=sec name=days value=run>Run until something happens</button></form></div></details>")
+    return page("Manage", body + "</section>")
 
 
 def review_flags():
@@ -3622,7 +3739,7 @@ def horse_card(h, link=True, roster=False):
     if roster:
         path = f"/horse/{urlname(h.name)}"
         return (f"<article class=runner><a class=portraitlink aria-label='{esc(h.name)}' href='{path}'>{square_portrait(h,60)}</a>"
-                f"<div class=runnername>{name}<small>{h.age}yo {sex_word(h)} · {h.starts} starts · {h.wins} wins</small></div>"
+                f"<div class=runnername>{name}<small>{h.age}yo {sex_word(h)} · {h.starts} start{'s' if h.starts != 1 else ''} · {h.wins} win{'s' if h.wins != 1 else ''}</small></div>"
                 f"{fresh}<strong class=personal>{best_time(h)}</strong>{act}"
                 f"<details class=morestats><summary>Stats</summary><div class=bbars>{bars}</div>"
                 f"<div class=sub>Best time {best_time(h)} · Earnings ${h.earnings:,.0f}</div>{status}</details></article>")
@@ -5028,8 +5145,8 @@ def market_page(qs=None):
     def left(s):
         s = max(0, int(s)); h_, m = s // 3600, s % 3600 // 60
         return f"{h_}h {m:02d}m" if h_ else f"{m}m {s % 60:02d}s"
-    body = ("<div class=card><b>Auction</b><div class=sub>Every horse runs a full day. Type your bid: at least the minimum shown, as much more as you like. All bids are final. Your bid is held from your cash while it leads and comes straight back if you're outbid. A bid with ten "
-            "minutes or less left puts an hour back on the clock. The high bid at the close takes the horse. Other barns bid too.</div></div>")
+    rules = ("<details class=learn><summary>Auction rules</summary><div class=sub>Every horse runs a full day. Type your bid: at least the minimum shown, as much more as you like. All bids are final. Your bid is held from your cash while it leads and comes straight back if you're outbid. A bid with ten "
+            "minutes or less left puts an hour back on the clock. The high bid at the close takes the horse. Other barns bid too.</div></details>")
     sort = qs.get("s") if qs.get("s") in ("age", "tier", "price") else "ends"
     age, sex, tier = qs.get("a", "all"), qs.get("x", "all"), qs.get("t", "all")
     AGES = {"young": (2, 3), "prime": (4, 6), "old": (7, 99)}
@@ -5044,12 +5161,13 @@ def market_page(qs=None):
     per, n = 10, max(1, -(-len(rows) // 10))
     pg = min(n, max(1, int(qs["p"]) if str(qs.get("p", "")).isdigit() else 1))
     url = lambda k, **kw: "/market?" + "&".join(f"{a}={b}" for a, b in {"s": sort, "a": age, "x": sex, "t": tier, "p": k, **kw}.items())
-    chips = lambda items, cur, key: "<div class=fchips>" + "".join(f"<a href='{url(1, **{key: k})}' class='{'on' if cur == k else ''}'>{t}</a>" for k, t in items) + "</div>"
-    body += (chips([("ends", "Ending soonest"), ("price", "By price"), ("age", "By age"), ("tier", "By tier")], sort, "s")
-             + chips([("all", "Any age"), ("young", "2 to 3"), ("prime", "4 to 6"), ("old", "7 and up")], age, "a")
-             + chips([("all", "Either sex"), ("m", "Colts and horses"), ("f", "Fillies and mares")], sex, "x")
-             + chips([("all", "Any tier")] + [(t, t) for t in ("S", "A", "B", "C", "D")], tier, "t")
-             + f"<p class=sub>{len(rows)} horse{'s' if len(rows) != 1 else ''}{f' · page {pg} of {n}' if n > 1 else ''}</p>")
+    body = ("<form class=pickers method=get action=/market>"
+            + menu_select("Sort by", "s", [("ends","Ending soonest"), ("price","Price"), ("age","Age"), ("tier","Tier")], sort)
+            + menu_select("Age", "a", [("all","Any age"), ("young","2 to 3"), ("prime","4 to 6"), ("old","7 and up")], age)
+            + menu_select("Sex", "x", [("all","Either"), ("m","Colts & horses"), ("f","Fillies & mares")], sex)
+            + menu_select("Tier", "t", [("all","Any tier")] + [(t,t) for t in ("S","A","B","C","D")], tier)
+            + "<noscript><button>Apply</button></noscript></form>"
+            + f"<div class=workhead>{len(rows)} horse{'s' if len(rows)!=1 else ''}{f' · Page {pg} of {n}' if n>1 else ''}<a href=/market>Reset filters</a></div>")
     for h, a in rows[(pg - 1) * per:pg * per]:
         coat, _ = looks(h)
         sire = f"by {h.sire.name}" if h.sire else "foundation stock"
@@ -5063,10 +5181,10 @@ def market_page(qs=None):
         elif e.cash.get(ME, 0) < nb:
             act = "<span class=sub>not enough cash</span>"
         else:
-            act = (f"<form method=post action=/bid class=bidf><input type=hidden name=h value='{esc(h.name)}'>"
+            act = (f"<details class=offer><summary>Bid from ${nb:,.0f}</summary><form method=post action=/bid class=bidf><input type=hidden name=h value='{esc(h.name)}'>"
                    f"<label class=sub>Your bid (min ${nb:,.0f})</label><input type=number name=amt min={nb:.0f} max={e.cash.get(ME, 0):.0f} step=1000 value={nb:.0f} required>"
                    "<label class=bidok><input type=checkbox required> All bids are final</label>"
-                   f"<button onclick=\"return this.form.reportValidity()&&ask(this,'Place this bid on {esc(h.name)}? All bids are final.')\">Place bid</button></form>")
+                   f"<button onclick=\"return this.form.reportValidity()&&ask(this,'Place this bid on {esc(h.name)}? All bids are final.')\">Place bid</button></form></details>")
         hot = a["ends"] - now <= 3600
         body += (f"<div class='card mkt{' ret' if h.retired else ''}' id=a{h.id}><div class=row>{portrait(h, 56)}<div style='flex:1;min-width:0'>"
                  f"<b><a href='/horse/{urlname(h.name)}'>{esc(h.name)}</a></b>{'<span class=retchip>RETIRED</span>' if h.retired else ''} <span class=sub>{h.age}yo {coat} {sex_word(h)} · {h.starts}-{h.wins} ${h.earnings:,.0f} · {sire}</span>"
@@ -5093,7 +5211,9 @@ def market_page(qs=None):
                 f"<form method=post action=/house style='margin-top:6px'>"
                 f"<button onclick=\"return ask(this,'Buy an unraced 3-year-old from the house for ${hp:,}?')\">"
                 f"Buy a horse · ${hp:,}</button></form>") + "</div>")
-    return page("Sale board", market_tabs("auction") + house + (body or "<p>Nothing else on the board tonight. Yearlings come up at the year tick.</p>"))
+    if not e.listings:
+        body += "<p class=sub>No listings today. Yearlings arrive at the turn of the year.</p>"
+    return page("Sale board", market_tabs("auction") + f"<div class=salegrid><section>{body}</section><aside>{rules}{house}</aside></div>")
 
 
 def license_cost(o):
@@ -5133,9 +5253,9 @@ def breeding_page(qs=None):
                 f"<a href='/horse/{urlname(h.name)}' class=bname>{esc(h.name)}</a> <span class=sub>{h.age}yo {sex_word(h)} · {left} season{'s' if left != 1 else ''} left</span>"
                 f"<div class=sub>{len(ks)} foal{'s' if len(ks) != 1 else ''} · {sum(k.wins for k in ks)} wins · ${sum(k.earnings for k in ks):,.0f}</div>"
                 f"<div>{now}</div>{stud_bars(h)}</div><div>{act}</div></div></div>")
-    body = (BREED_MENU("mine") + f"<div class=card><div class=row style='justify-content:space-between'><span>{len(stallions)} stallion{"s" if len(stallions) != 1 else ""} · {len(mares)} broodmare{"s" if len(mares) != 1 else ""}</span>"
-            f"</div>"
-            + ("" if e.can_breed(ME) else license_offer()) + "</div>")
+    body = BREED_MENU("mine")
+    if not e.can_breed(ME):
+        body += f"<div class=card>{license_offer()}</div>"
     def foal_row(f):
         if getattr(f, "unreg", False) and f.age >= 2:                            # old enough to race: register it or let it go
             nm = esc(f.name)
@@ -5155,7 +5275,9 @@ def breeding_page(qs=None):
                 f"<div>{card_bars(f)}</div>"
                 f"<div class=sub>{'ready to register' if getattr(f, 'unreg', False) else 'joins the barn to race'} in {wk} weeks</div></div></div></div>")
     young = [f for f in e.nursery if f.owner == ME]
-    view = qs.get("v") if qs.get("v") in ("mares", "foals") else "stud"
+    default = "foals" if any(getattr(f,"unreg",False) and f.age >= 2 for f in young) else (
+        "mares" if mares else "stud" if stallions or not young else "foals")
+    view = qs.get("v") if qs.get("v") in ("stud", "mares", "foals") else default
     sort = qs.get("s") if qs.get("s") in ("tier", "foals") else "age"
     pool = {"stud": stallions, "mares": mares, "foals": young}[view]
     pool = sorted(pool, key={"age": lambda h: (h.age, h.name), "tier": lambda h: (TIER_ORDER.get(tier_label(h), 9), h.name),
@@ -5164,13 +5286,16 @@ def breeding_page(qs=None):
     pg = min(n, max(1, int(qs["p"]) if str(qs.get("p", "")).isdigit() else 1))
     url = lambda v=view, s_=sort, k=1: f"/studs?v={v}&s={s_}&p={k}"
     body += ("<div class=hmenu>" + "".join(f"<a href='{url(v=k)}' class='{'on' if k == view else ''}'>{t} ({len(x)})</a>"
-                                           for k, t, x in (("stud", "Stallions", stallions), ("mares", "Broodmares", mares), ("foals", "Foals", young))) + "</div>")
+                                           for k, t, x in (("stud", "Stallions", stallions), ("mares", "Mares", mares), ("foals", "Foals", young))) + "</div>")
     body += ("<div class=sortrow><span class=sub>Sort by</span>" + "".join(f"<a href='{url(s_=k)}' class='{'on' if k == sort else ''}'>{t}</a>"
              for k, t in (("age", "Age"), ("tier", "Tier"), ("foals", "Foals"))) + "</div>")
     one = foal_row if view == "foals" else row
     empty = {"stud": "No stallions. Retire a colt with a good record to stand him.", "mares": "No broodmares. Retire a mare from racing to breed her.",
              "foals": "No foals yet. Book a broodmare and her foal is born here."}[view]
-    body += "".join(one(h) for h in pool[(pg - 1) * per:pg * per]) or f"<p class=sub>{empty}</p>"
+    if pool:
+        body += "<section class=stock>" + "".join(one(h) for h in pool[(pg - 1) * per:pg * per]) + "</section>"
+    else:
+        body += f"<div class=card>{empty} <a href={'/studs?v=mares' if view=='foals' and mares else '/'}>{'View mares' if view=='foals' and mares else 'Back to stable'} →</a></div>"
     link = lambda k, t: f"<a class=pg href='{url(k=k)}'>{t}</a>" if 1 <= k <= n and k != pg else f"<span class='pg{' on' if k == pg else ''}'>{t}</span>"
     if n > 1:
         body += f"<div class=pager>{link(pg - 1, '&laquo;')}{''.join(link(k, k) for k in range(1, n + 1))}{link(pg + 1, '&raquo;')}</div>"
@@ -5219,7 +5344,7 @@ def breed_page(name):
             + "</div>")
     body = head + "<div class=calm><h2>Your stallions</h2>" + ("".join(row(s, True) for s in own) or "<p class=sub>None standing.</p>")
     body += "<h2>Public stud book</h2>" + "".join(row(s, False) for s in public) + "</div>"   # mostly S+: the holo holds still, as in the stud book
-    return page("Breed", body)
+    return page("Breed", "<a class=backmare href=/studs?v=mares>← Back to mares</a>" + body)
 
 
 def retired_header(h, own):
@@ -5259,7 +5384,7 @@ def stud_bars(h):
 
 
 BREED_MENU = lambda on: ("<div class=hmenu>" + "".join(f"<a href={href} class='{'on' if on == k else ''}'>{label}</a>"
-                                                       for k, href, label in (("mine", "/studs", "Your breeding barn"), ("book", "/studbook", "Public stud book"))) + "</div>")
+                                                       for k, href, label in (("mine", "/studs", "My breeding barn"), ("book", "/studbook", "Public stud book"))) + "</div>")
 
 
 def studs_page(qs=None):
@@ -5273,11 +5398,11 @@ def studs_page(qs=None):
     body = ""
     for s in all_[(pg - 1) * per:pg * per]:
         kids = [k for k in G["horses"] if k.sire is s]
-        body += (horse_card(s) + f"<div class=sub style='margin:-6px 0 12px 4px'>{'<b>Yours</b> · ' if s.owner == ME else ''}{barn_tag(s.owner, 14)} · "
-                 f"{len(kids)} foals, {sum(k.wins for k in kids)} wins · book {e.covers_sold(s)}/{e.BOOK} · fee <b>${e.stud_fee(s):,.0f}</b></div>")
+        body += ("<article>" + horse_card(s) + f"<div class=sub style='margin:-6px 0 12px 4px'>{'<b>Yours</b> · ' if s.owner == ME else ''}{barn_tag(s.owner, 14)} · "
+                 f"{len(kids)} foals, {sum(k.wins for k in kids)} wins · book {e.covers_sold(s)}/{e.BOOK} · fee <b>${e.stud_fee(s):,.0f}</b></div></article>")
     link = lambda k, t: f"<a class=pg href=/studbook?p={k}>{t}</a>" if 1 <= k <= n and k != pg else f"<span class='pg{' on' if k == pg else ''}'>{t}</span>"
     nav = f"<div class=pager>{link(pg - 1, '&laquo;')}{''.join(link(k, k) for k in range(1, n + 1))}{link(pg + 1, '&raquo;')}</div>"
-    return page("Stud book", BREED_MENU("book") + f"<div class=calm>{body}</div>" + nav + f"<p class=sub>Book a mare from her own page. A fee is the price of a cover.</p>")
+    return page("Stud book", BREED_MENU("book") + f"<div class=stock>{body}</div>" + nav + f"<p class=sub>Book a mare from her own page. A fee is the price of a cover.</p>")
 
 
 def trainers_page():
