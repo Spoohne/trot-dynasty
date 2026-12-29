@@ -1212,6 +1212,151 @@ def countdown():
             "if(!s)return location.reload();e.textContent=`${e.dataset.l} in ${s/3600|0}h ${(s%3600/60|0)}m`};setInterval(f,30000)})()</script>")
 
 
+MENU_CSS = """
+
+.w[data-menu]{max-width:900px;box-sizing:border-box;min-height:100vh;background:#0b1423ed}
+.w[data-menu=barn]{max-width:1140px}
+[data-menu] .top{grid-template-columns:auto 1fr auto;padding-block:8px}
+[data-menu] .top .brand{order:-1}
+[data-menu] .top .brand img{height:52px;width:auto;max-width:100%;object-fit:contain}
+[data-menu] .top .tleft{flex-flow:row wrap;align-items:center;gap:4px 18px;min-width:0}
+[data-menu] h1{margin:18px 0 12px;overflow-wrap:anywhere}
+[data-menu] h1 a{color:inherit;text-decoration:none}
+.identity{margin-bottom:10px;color:var(--ink2);font-size:13px}
+.identity summary,.desk summary,.morestats summary{cursor:pointer}
+.identity>*:not(summary){max-width:420px;margin-inline:auto}
+.barnlayout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;margin-top:14px}
+.desk{grid-column:2;min-width:0}
+.string{grid-area:1/1;min-width:0}
+.desk>*{background:#17263d;padding:12px;margin-bottom:10px}
+.desk summary{font-weight:600;font-size:15px}
+.desk .deadlines{border-left:3px solid #efb754}
+.desk .erow2{flex-wrap:wrap;gap:6px}
+.desk .erow2 button,.runner .btn.lgo{background:#102036;border:1px solid #eab257;color:#ffc65e;text-shadow:none;box-shadow:none;padding:8px 12px;font-size:14px;text-transform:none}
+.runner .btn.lgo:hover,.desk .erow2 button:hover{background:#303847}
+.nextcard{display:grid;gap:4px}
+.nextcard small,.colheads,.pickers label{color:#afc2d9;font-weight:600;font-size:13px}
+.nextcard b{font-size:21px}
+.nextcard a,.books a{display:block;margin-top:6px}
+.string .stablehead{margin:0 0 10px}
+.string h2{margin:0}
+.sortby a{padding-block:8px}
+.runner,.colheads{display:grid;grid-template-columns:64px minmax(0,1fr) 118px 80px 138px 54px;align-items:center;gap:0 9px;padding:10px 12px}
+.colheads span:first-child{grid-column:1/3}
+.runner{position:relative;background:#142239;border-top:1px solid #33445c;overflow-wrap:anywhere}
+.runner:nth-child(even){background:#111f33}
+.runnername a{color:#f2f6fb;text-decoration:none;font-weight:700;font-size:18px}
+.runnername a:hover{text-decoration:underline}
+.runnername small{display:block;color:#b4c4d9;font-size:14px;margin-top:3px}
+.runner .fresh{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.runner .condl,.runner .quiet,.runner .lanes>div:last-child>.lk{display:none}
+.runner .lanes{display:contents}
+.runner .lanes>div:last-child{grid-area:1/5;display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:14px}
+.runner .tonightline{grid-column:2/-1;margin-top:5px}
+.runner .lk{margin-right:6px;color:#afc2d9}
+.runner .lgo{min-width:56px;text-align:center}
+.runner .morestats{grid-column:1/-1}
+.morestats summary{position:absolute;right:9px;top:21px;color:#c8d8ee;font-size:14px;padding:9px 0}
+.morestats[open]{padding-block:12px 4px}
+.morestats .bbars{max-width:440px}
+.pickers{display:flex;gap:12px;margin:16px 0;flex-wrap:wrap}
+.pickers label{flex:1;min-width:0}
+.pickers label:first-child{flex:1.6}
+.pickers select,.rnav select{display:block;width:100%;box-sizing:border-box;margin:4px 0 0;background:#17263d;color:#fff;border:1px solid #495f7b;font:inherit;font-size:16px;padding:9px}
+[data-menu] .venuehead{display:flex;align-items:center;gap:9px;margin:18px 0 10px;font-size:18px}
+.venuehead small{margin-left:auto;font-size:13px;color:#bbcbdf}
+[data-menu] .pgm{margin:2px 0}
+[data-menu] .pgm .pgh{align-items:center;background:linear-gradient(100deg,var(--tp,#223552),#112036 65%);border-left:4px solid var(--ta,#6483a7);padding:10px}
+[data-menu] .pgh:after{content:"▸";color:#cee0fa}
+[data-menu] .pgm[open] .pgh:after{content:"▾"}
+.pgh small{display:block}
+[data-menu] .rnav{max-width:400px;margin:12px auto 18px}
+[data-menu] .rnav select{margin:0;text-align:center;padding:8px 2px}
+[data-menu] .rnav .btn{font:700 24px/1 sans-serif;padding:6px 14px}
+[data-menu] .rrow{padding:14px 0}
+[data-menu] .rbtn{padding:9px 12px;font-size:14px}
+@media(max-width:1020px){
+.barnlayout{display:flex;flex-direction:column;gap:8px}
+.desk{display:contents}
+.desk>*{margin:0;padding:10px}
+.books,.events{order:2}
+.nextcard{display:flex;align-items:center;gap:8px;font-size:14px}
+.nextcard b{font-size:14px}
+.nextcard a{margin:0 0 0 auto}
+}
+@media(max-width:740px){
+[data-menu] .top{gap:7px}
+[data-menu] .top .brand img{height:42px}
+[data-menu] .top .money{font-size:18px}
+[data-menu] .top .when{font-size:12px}
+[data-menu] .top .tleft{gap:3px 7px}
+[data-menu] .top button{font-size:13px;padding:10px 7px}
+[data-menu] h1{font-size:18px;margin:12px 0 6px}
+.colheads,.runner .personal,.sortby span{display:none}
+.runner{grid-template-columns:64px minmax(0,1fr) 78px;padding:8px 5px;column-gap:7px}
+.portraitlink{grid-area:1/1/3}
+.runnername{grid-area:1/2}
+.runnername a{font-size:16px}
+.runnername small{font-size:12px}
+.runner .fresh{grid-area:2/2;font-size:13px}
+.runner .lanes>div:last-child{grid-area:1/3;justify-content:center}
+.runner .lanes>div:last-child:not(:has(.lgo)){grid-area:3/1/4/-1}
+.runner .tonightline{grid-area:4/1/5/-1}
+.runner .morestats{grid-row:5}
+.morestats summary{top:47px;right:18px;padding:3px;font-size:13px}
+.string .stablehead{flex-wrap:wrap;margin:5px 0}
+.string h2{font-size:15px}
+.string .sortby a{font-size:12px;padding:8px 6px}
+.pickers{gap:8px}
+.pickers label:first-child{flex-basis:100%}
+[data-menu] .rrow{grid-template-columns:30px minmax(0,1fr);gap:8px}
+.rrow .pright{grid-column:2}
+.rrow .rbtns{flex-wrap:wrap}
+[data-menu] .rrow.shown .rres{align-items:flex-start;text-align:left}
+}
+@media(max-width:365px){
+.nextcard small{display:none}
+[data-menu] .top .brand img{height:32px}
+[data-menu] .top .money{font-size:16px}
+.tabs a{font-size:10px}
+}
+
+
+.desk>details{margin-top:0}
+.desk>details>summary,.morestats summary{border:0;letter-spacing:0;text-transform:none;font-family:inherit;padding:2px 0;align-items:center;gap:6px}
+.desk>details>summary{color:#e0e9f7}
+.desk .deadlines>summary{color:#ffcd76}
+.desk .identity{order:3}
+.runner .morestats{margin:0}
+.runner .morestats summary{padding:8px 2px}
+.runner .lanes>div:last-child{background:transparent;padding:0;border:0;min-width:0}
+.runner .btn.lgo{box-sizing:border-box;margin:0;width:76px}
+.runner .lsub{display:block}
+.runner .sq{box-sizing:border-box}
+.runner .lanes .lsub{font-size:14px}
+[data-menu] .proghead{flex-wrap:wrap;gap:5px;font-size:15px}
+[data-menu] .pgh{letter-spacing:0;text-transform:none}
+[data-menu] .pgh .pgn{font-size:24px}
+[data-menu] .vfold>summary{gap:3px 12px}
+[data-menu] .vfold .vmeta{line-height:1.4}
+@media(max-width:740px){
+.runner{padding-block:7px;grid-template-columns:60px minmax(0,1fr) 78px}
+.runner .morestats summary{top:44px;right:16px;padding:3px}
+.runner .lanes>div:last-child:has(.lgo){align-self:start}
+.runner .lanes>div:last-child:not(:has(.lgo)){justify-content:start;padding-top:6px}
+.runner .btn.lgo{padding:7px}
+.runner .fresh{align-self:start}
+[data-menu] .top .when br{display:none}
+[data-menu] .top .when small{display:block}
+[data-menu] .top .tleft{flex-direction:column;align-items:flex-start}
+[data-menu] .top .brand img{height:45px}
+[data-menu] .top{padding-block:5px}
+[data-menu] .tabs a{letter-spacing:0}
+}
+
+"""
+
+
 def page(title, body, foot=True, theme=None):
     """theme: the barn whose Prestige look dresses the page (your own barn tab, a barn's public page), unless you've
     switched the theme off in Barn identity."""
@@ -1234,10 +1379,18 @@ def page(title, body, foot=True, theme=None):
            f"<span class=when>Year {c.year_of(day)}, wk {day % c.YEAR + 1}{' <b style=color:#ff6f7d>DEV</b>' if DEV else ''}<br>{countdown()}</span></div>"
            f"<a href=/welcome class=brand><img src=/mock/brand/logo_text.png alt='Trot Dynasty'></a><div class=tright>"
            + ("<form method=post action=/advance class=inline><button name=days value=1>Post time</button></form>" if ME in CLOCK else "") + "</div></div>" + ("" if title == "Your barn" else plaque))
+    layout = {"Your barn":"barn", "Find a race":"finder", "Results":"results", "Tonight's program":"program"}.get(title)
+    if layout and plaque:
+        top = top.removesuffix(plaque)
     old_form = "<form method=post action=/advance class=inline>"
     stamped = old_form + f"<input type=hidden name=week value={day}>"
     top, body = top.replace(old_form, stamped), body.replace(old_form, stamped)
-    under = plaque if title == "Your barn" else ""              # on the barn screen the Marquee sits under the heading
+    under = ""
+    heading = esc(title)
+    if layout == "barn" and P().get("stable"):
+        heading = f"<a href='/barn/{ME}'>{esc(P()['stable'])}</a>"
+    if layout == "barn" and plaque:
+        body = body.replace("</aside>", f"<details class=identity><summary>Stable banner</summary>{plaque}</details></aside>", 1)
     if G.get("held"):
         under += "<div class=ev>Tonight's card is delayed. The results will post once the track sorts it out.</div>"
     cur = TAB_OF.get(title, "barn")
@@ -1248,7 +1401,7 @@ def page(title, body, foot=True, theme=None):
         f"{f'<span class=tbadge>{todo}</span>' if key == 'train' and todo else ''}</a>"
         for key, href, label, icon in TABS) + "</nav>") if foot else ""
     return (f"<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'>"
-            f"<title>{esc(title)} · Trot Dynasty</title>{HEAD}{FONTS}{MQ_CSS}<style>{CSS}{SKIN}{theme_css()}</style>{ASK_JS}</head>{bodytag}<div class=w>{top}<h1>{esc(title)}</h1>{under}{body}</div>{tabs}</body></html>")
+            f"<title>{esc(title)} · Trot Dynasty</title>{HEAD}{FONTS}{MQ_CSS}<style>{CSS}{SKIN}{theme_css()}{MENU_CSS if layout else ''}</style>{ASK_JS}</head>{bodytag}<div class=w data-menu='{layout or ''}'>{top}<h1>{heading}</h1>{under}{body}</div>{tabs}</body></html>")
 
 
 def youngsters(o=None):
@@ -1733,15 +1886,17 @@ def stakes_reminder():
     if not todo:
         return ""
     closes = lambda s_: "closes this week" if left(s_) == 0 else "closes next week" if left(s_) == 1 else f"closes in {left(s_)} weeks"
+    todo.sort(key=lambda item: left(item[0]))
     rows = "".join(
         f"<div class=erow2><span><b>{esc(h.name)}</b> <span class=sub>{esc(s_.name)} · week {s_.week + 1} · ${fee:,.0f} · {closes(s_)}</span></span>"
         f"<form method=post action=/nominate class=inline><input type=hidden name=h value='{esc(h.name)}'><input type=hidden name=s value={s_.id}>"
         f"<button style='width:auto;margin:0'>Nominate</button></form></div>" for s_, h, fee in todo[:4])
     more = f"<div class=sub style='margin-top:6px'>{len(todo) - 4} more on <a href=/stakes>the stakes calendar</a>.</div>" if len(todo) > 4 else ""
     keys = ",".join(f"{s_.id}:{h.id}" for s_, h, _ in todo)
-    return (f"<div class='card hc mgr' style='--tc:#c9922e'><div class=mhead><b>Stakes open</b>"
+    return (f"<details class=deadlines><summary>Next nomination {closes(todo[0][0])}</summary>"
+            f"<div class='card hc mgr' style='--tc:#c9922e'><div class=mhead><b>Stakes open</b>"
             f"<form method=post action=/stake_seen class=inline><input type=hidden name=k value='{keys}'>"
-            f"<button class=sec aria-label='Dismiss' style='width:auto;margin:0;padding:2px 10px'>&times;</button></form></div>{rows}{more}</div>")
+            f"<button class=sec aria-label='Dismiss' style='width:auto;margin:0;padding:2px 10px'>&times;</button></form></div>{rows}{more}</div></details>")
 
 
 def barn_strip():
@@ -3435,7 +3590,7 @@ def corner_action(h):
     return f"<a class=enterplus href='{href}' title='Enter {esc(h.name)} in a race' aria-label='Enter {esc(h.name)} in a race'>+</a>"
 
 
-def horse_card(h, link=True):
+def horse_card(h, link=True, roster=False):
     """A barn row: tier-edged portrait beside the name line, four full-width stat bars, one status line, and the
     action at the foot: Enter for a fit horse that isn't entered, an Entered state (with the tonic bottle) when it is."""
     name = f"<a href='/horse/{urlname(h.name)}'>{esc(h.name)}</a>" if link else esc(h.name)
@@ -3464,6 +3619,13 @@ def horse_card(h, link=True):
                 act = corner.replace("class=enterplus", "class=go").replace("class='enterplus pause'", "class='go pause'").replace(">+</a>", ">Enter</a>")
                 act = act.replace("</svg></a>", "</svg> Enter</a>")
             o_ = getattr(h, "order", None)
+    if roster:
+        path = f"/horse/{urlname(h.name)}"
+        return (f"<article class=runner><a class=portraitlink aria-label='{esc(h.name)}' href='{path}'>{square_portrait(h,60)}</a>"
+                f"<div class=runnername>{name}<small>{h.age}yo {sex_word(h)} · {h.starts} starts · {h.wins} wins</small></div>"
+                f"{fresh}<strong class=personal>{best_time(h)}</strong>{act}"
+                f"<details class=morestats><summary>Stats</summary><div class=bbars>{bars}</div>"
+                f"<div class=sub>Best time {best_time(h)} · Earnings ${h.earnings:,.0f}</div>{status}</details></article>")
     return (f"<div class='card brow hc hc2{' sp' if tier_label(h) == 'S+' else ''}' style='--tc:{'#c084fc' if tier_label(h) == 'S+' else TIER_RGB[tier_base(h)]}'><div class=pcol>{square_portrait(h)}<div class=besttime><span>Best Time</span><b>{best_time(h)}</b><small>{best_line(h)}</small></div></div><div class=hr2>"
             f"<div class=bname>{name}</div>"
             f"<div class=facts><span class=chip>{h.age}yo {sex_word(h)}</span>"
@@ -3507,7 +3669,7 @@ def lanes(h):
             day = "<span class=lmuted>Too tired · groom or rest</span>"
         else:
             day = f"<span class=lmuted>{tonight(h) if not tonight(h).startswith('<b>') else 'Not available'}</span>"
-    return (f"<div class=lanes><div><span class=lk>Tonight</span>{night}</div>"
+    return (f"<div class=lanes><div class='tonightline{' quiet' if night.startswith('<span class=lmuted>') else ''}'><span class=lk>Tonight</span>{night}</div>"
             f"<div><span class=lk>Tomorrow</span>{day}</div></div>")
 
 
@@ -3867,10 +4029,11 @@ def barn_page(qs=None):
                   f"<a href=/studs>${cost:,} to get it ›</a></div>")
     cards += (
              f"<div class=stablehead><h2>Stable <span class='stallct {stall_tone(len(racers), e.stalls(ME))}'>{len(racers)}/{e.stalls(ME)}</span></h2>{toggle}</div>"
-             + ("".join(horse_card(h) for h in racers) or "<p class=sub>No racers. Try the market.</p>"))
+             + "<div class=colheads><span>Horse</span><span>Condition</span><span>Best time</span><span>Tomorrow</span></div>"
+             + ("".join(horse_card(h, roster=True) for h in racers) or "<p class=sub>No racers. Try the market.</p>"))
     view = qs.get("view", "stable")
     menu = ("<div class=hmenu>" + "".join(f"<a href='/?view={k}' class='{'on' if view == k else ''}'>{label}</a>"
-                                          for k, label in (("stable", "Stable"), ("barn", "Barn news"), ("world", "Around the track"), ("drivers", "Drivers"))) + "</div>")
+                                          for k, label in (("stable", "Stable"), ("barn", "Barn news"), ("world", "Circuit"), ("drivers", "Drivers"))) + "</div>")
     if view == "drivers":
         return page("Your barn", menu + drivers_view())
     if view == "barn":
@@ -3883,7 +4046,19 @@ def barn_page(qs=None):
     owe = (f"<div class='card ev' style='border-color:var(--loss)'><b>Training bill overdue: ${owe:,.0f}</b><div class=sub>Your trainer's "
            "day rate and the farm's board ran past your cash. It comes out of your next purses. Selling or retiring a horse that isn't "
            "earning brings the bill down.</div></div>" if owe else "")
-    return page("Your barn", menu + owe + stakes_reminder() + barn_strip() + ev + cards + wipe)   # the entry box is off the barn page for now; entries are on /entries
+    reminders = stakes_reminder()
+    alerts = reminders
+    entered = sum(bool(getattr(h, "order", None)) for h in racers)
+    sidebar = (f"<aside class=desk><div class=nextcard><small>Next card</small><b>{entered} of {len(racers)} entered</b>"
+               f"<a href=/entries>Find a race →</a></div>{alerts}"
+               f"<details class=books><summary>Weekly bills · ${tb + fb:,}</summary><a href=/earnings>View expenses →</a></details>"
+               + (f"<details class=events><summary>Barn notices</summary>{ev}</details>" if ev else "") + "</aside>")
+    return page("Your barn", menu + owe + "<div class=barnlayout>" + sidebar + "<section class=string>" + cards + "</section></div>" + wipe)
+
+
+def menu_select(label, name, choices, selected):
+    options = "".join(f"<option value='{esc(str(key))}'{' selected' if str(key)==str(selected) else ''}>{esc(text)}</option>" for key, text in choices)
+    return f"<label>{label}<select name='{name}' onchange='this.form.submit()'>{options}</select></label>"
 
 
 def entries_page(qs=None):
@@ -3897,12 +4072,11 @@ def entries_page(qs=None):
             "or let the trainer enter them and change any you like. Entries are drawn into tomorrow's card at 8:30 PM."
             "<form method=post action=/entries style='margin-top:10px'><button class=big>Take the trainer's entries</button></form></div>"
             if open_ else "<div class=card>Every fit horse is entered for tomorrow night.</div>")
-    link = lambda **kw: "/entries?" + "&".join(f"{k}={v}" for k, v in {"v": vid, "k": kind, "min": floor, **kw}.items())
-    chips = lambda items, cur, key: "<div class=fchips>" + "".join(
-        f"<a href='{link(**{key: k})}' class='{'on' if str(cur) == str(k) else ''}'>{label}</a>" for k, label in items) + "</div>"
-    head += chips([("all", "All tracks")] + [(v["id"], v["name"]) for v in c.VENUES], vid, "v")
-    head += chips([("all", "All races"), ("cond", "Conditions"), ("clm", "Claimers"), ("young", "2 & 3-year-olds"), ("top", "Open & up")], kind, "k")
-    head += chips([(0, "Any purse"), (15000, "$15k+"), (30000, "$30k+"), (45000, "$45k+")], floor, "min")
+    head += ("<form class=pickers method=get action=/entries>"
+             + menu_select("Track", "v", [("all", "All tracks")] + [(v["id"], v["name"]) for v in c.VENUES], vid)
+             + menu_select("Class", "k", [("all", "All races"), ("cond", "Conditions"), ("clm", "Claimers"), ("young", "2 & 3yo"), ("top", "Open & up")], kind)
+             + menu_select("Purse", "min", [(0, "Any"), (15000, "$15k+"), (30000, "$30k+"), (45000, "$45k+")], floor)
+             + "<noscript><button>Apply</button></noscript></form>")
     if vid in c.VENUE_BY:
         v = c.VENUE_BY[vid]
         wk = G["day"] % c.YEAR + 1
@@ -4056,13 +4230,13 @@ def results_page(qs=None):
     if day not in nights:
         day = nights[0]
     k = nights.index(day)
-    lbl = lambda d: f"Year {c.year_of(d)}, week {d % c.YEAR + 1}"
+    lbl = lambda d: f"Year {c.year_of(d)} · Week {d % c.YEAR + 1}"
     nav = ("<div class=rnav>"
-           + (f"<a class='btn sec' href='/results?day={nights[k + 1]}'>‹ Earlier</a>" if k + 1 < len(nights) else "<span class='btn sec off'>‹ Earlier</span>")
-           + "<form method=get action=/results class=inline><select name=day onchange='this.form.submit()'>"
-           + "".join(f"<option value={d}{' selected' if d == day else ''}>{lbl(d)}{' (tonight)' if d == G['day'] else ' (last night)' if d == nights[0] else ''}</option>" for d in nights)
+           + (f"<a class='btn sec' href='/results?day={nights[k + 1]}' aria-label='Earlier week'>‹</a>" if k + 1 < len(nights) else "<span class='btn sec off'>‹</span>")
+           + "<form method=get action=/results class=inline><select aria-label='Race week' name=day onchange='this.form.submit()'>"
+           + "".join(f"<option value={d}{' selected' if d == day else ''}>{lbl(d)}</option>" for d in nights)
            + "</select></form>"
-           + (f"<a class='btn sec' href='/results?day={nights[k - 1]}'>Later ›</a>" if k > 0 else "<span class='btn sec off'>Later ›</span>")
+           + (f"<a class='btn sec' href='/results?day={nights[k - 1]}' aria-label='Later week'>›</a>" if k > 0 else "<span class='btn sec off'>›</span>")
            + "</div>")
     rs = [(h, r) for h in mine() for r in getattr(h, "results", []) if r["day"] == day]
     P()["seen"] = max(P().get("seen", -1), day)
@@ -4087,7 +4261,7 @@ def results_page(qs=None):
                      f"<span class='ptrip spoil'>{esc(trip)}, {esc(r['finish'])}</span></span>"
                      f"<span class=pright><span class=rbtns>"
                      + (f"<a class='btn sec rbtn' href='/replay/{r['race_id']}'>Watch</a>" if r.get("race_id") in c.STORIES else "<small class=sub>Replay expired</small>")
-                     + f"<button class='rbtn' onclick='reveal(this)'>Result</button></span>"
+                     + f"<button class='rbtn' onclick='reveal(this)'>Reveal result</button></span>"
                      f"<span class='spoil rres'><span class='rfin{' rwin' if p == 1 else ''}'>{nth}</span> <span class=rtime>{c.mile_time(r['time'])}</span>"
                      + (f"<span class=won>${r['won']:,.0f}</span>" if r["won"] else "")
                      + (f"<button class='sec rbtn fullbtn' onclick=\"fullOrder('{esc(r['race_id'])}')\">Full order</button>" if r.get("race_id") in c.STORIES else "")
@@ -5403,15 +5577,13 @@ def program_race(num, key, venue, field, odds, drawn, open_):
     purse = c.venue_purse(vd, purse) if vd else purse                      # what this race pays at this track tonight
     lk = vlook(venue)
     tk_style = f' style="--tp:{lk[0]};--ta:{lk[1]}"' if lk else ""
-    tk_name = f'<span class=tkn style="font-family:{lk[2]}">{esc(venue)}</span><br>' if lk else ""
-    head = (f"<summary class='pgh{' tk' if lk else ''}'{tk_style}><div class=pgn>{num or '·'}</div>"
-            + (f"<img class=tkb src={lk[4]} width=40 height=40 alt=''>" if lk else "")
-            + f"<div class=pgt>{tk_name}"
-            f"TROT – {'1 MILE' if track == 'mile' else '½ MILE TRACK, 1 MILE'}{' · PASSING LANE' if lane else ''}<br><b>{title}</b>{vs}</div>"
-            f"<div class=pgp>{post_label(key, venue, field)}PURSE<br><b>${purse:,}</b><br>{len(field)} {'starters' if drawn else 'in'}</div></summary>")
+    head = (f"<summary class=pgh{tk_style}><div class=pgn>{num or '·'}</div>"
+            f"<div class=pgt><b>{title}</b><small>{post_label(key, venue, field).replace('<br>', '')}</small></div>"
+            f"<div class=pgp><b>${purse:,}</b><br>{len(field)} {'starters' if drawn else 'in'}</div></summary>")
+    conditions = f"<div class=pgpick>{esc(venue or 'Preview')} · One-mile trot · {'Mile' if track == 'mile' else 'Half-mile'} track{' · Passing lane' if lane else ''}{vs}</div>"
     inner = program_race_body(drawn, key, field, odds) if open_ else f"<div class=pgload data-k='{esc(repr((key, venue, num)))}'>Loading…</div>"
     names = "|" + "|".join(h.name for h in field) + "|"                   # the card's Program link lands on the horse's race
-    return f"<details class=pgm{' open' if open_ else ''} data-h='{esc(names)}'>{head}{inner}</details>"
+    return f"<details class=pgm{' open' if open_ else ''} data-h='{esc(names)}'>{head}{conditions}{inner}</details>"
 
 
 def program_page(qs=None):
@@ -5431,8 +5603,20 @@ def program_page(qs=None):
     mine_ = [r for r in races if any(h.owner == ME for h in r[3])]
     tracks = sorted({r[2] for r in races if drawn and r[2]})               # the posted card, track by track, as a spectator buys it
     pick = qs.get("track", "")
-    chips = ("<div class=fchips>" + f"<a href=/program class='{'' if pick in tracks else 'on'}'>Your races</a>"
-             + "".join(f"<a href='/program?track={quote(t)}' class='{'on' if pick == t else ''}'>{esc(t)}</a>" for t in tracks) + "</div>") if tracks else ""
+    chips = ("<form class=pickers method=get action=/program>"
+             + menu_select("Program", "track", [("", "Your races & full card")] + [(t,t) for t in tracks], pick)
+             + "<noscript><button>Show</button></noscript></form>") if tracks else ""
+    def grouped(entries, expand):
+        groups = {}
+        for r in entries:
+            groups.setdefault(r[2], []).append(r)
+        html_ = ""
+        for venue, group in groups.items():
+            look = vlook(venue) if venue else None
+            badge = f"<img src='{look[4]}' width=32 height=32 alt=''>" if look else ""
+            html_ += f"<h3 class=venuehead>{badge}{esc(venue or 'Preview')}<small>{'Mile' if group[0][1][5]=='mile' else 'Half-mile'} track</small></h3>"
+            html_ += "".join(program_race(*r, drawn, expand) for r in group)
+        return html_
     body = head + note + chips
     if pick in tracks:                                                     # one track's whole card, race 1 onward
         card_ = sorted((r for r in races if r[2] == pick), key=lambda r: r[0])
@@ -5442,11 +5626,11 @@ def program_page(qs=None):
                  + "".join(program_race(*r, drawn, False) for r in card_))
         mine_, races = [], []                                              # nothing else on this page
     if mine_:
-        body += "<div class=pgsec>Your races</div>" + "".join(program_race(*r, drawn, True) for r in mine_)
+        body += "<div class=pgsec>Your races</div>" + grouped(mine_, True)
     for track, title in (("mile", "Mile track"), ("half", "Half-mile track")):
         rest_ = [r for r in races if r not in mine_ and r[1][5] == track]
         if rest_:
-            body += f"<div class=pgsec>{title} · {len(rest_)} race{'s' if len(rest_) != 1 else ''}</div>" + "".join(program_race(*r, drawn, False) for r in rest_)
+            body += f"<div class=pgsec>{title} · {len(rest_)} race{'s' if len(rest_) != 1 else ''}</div>" + grouped(rest_, False)
     if not races and pick not in tracks:
         body += "<p class=sub>Nothing entered yet tonight.</p>"
     body += ("<script>document.querySelectorAll('details.pgm').forEach(d=>d.addEventListener('toggle',()=>{const l=d.querySelector('.pgload');"
