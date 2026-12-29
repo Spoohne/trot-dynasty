@@ -67,13 +67,37 @@ def synthesize(line, direction):
     return pcm
 
 
+# One worker shares a request budget across races. Cache hits never wait.
+next_request = 0.0
+
+
+def request_clip(line, direction):
+    global next_request
+    for attempt in range(5):
+        wait = next_request - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        next_request = time.monotonic() + 13
+        try:
+            return synthesize(line, direction)
+        except Exception as exc:
+            status = getattr(exc, "code", 0)
+            if status in (400, 401, 403, 404) or attempt == 4:
+                raise
+            retry = getattr(exc, "headers", {}).get("Retry-After", "")
+            delay = max(65 if status == 429 else 10, 10 * 2**attempt,
+                        int(retry) if retry.isdigit() else 0)
+            logging.warning("Race voice request %s, retrying in %ss", status, delay)
+            next_request = time.monotonic() + delay
+
+
 def render(folder, lines):
     folder.mkdir(parents=True, exist_ok=True)
     for i, (_, line, direction) in enumerate(lines):
         dest = folder / f"{i}.wav"
         if dest.exists():
             continue
-        pcm = synthesize(line, direction)
+        pcm = request_clip(line, direction)
         temp = dest.with_suffix(".part")
         with wave.open(str(temp), "wb") as out:
             out.setparams((1, 2, 24000, 0, "NONE", "NONE"))
@@ -85,18 +109,11 @@ def worker():
     while True:
         rid, folder, lines = JOBS.get()
         try:
-            for attempt in range(3):
-                try:
-                    render(folder, lines)
-                    CALLS[rid] = ("ready", folder, [v[0] for v in lines])
-                    break
-                except Exception as e:
-                    status = getattr(e, "code", 0)
-                    logging.warning("Race audio %s: %s %s", rid, type(e).__name__, status)
-                    if attempt == 2 or status in (400, 401, 403, 404):
-                        CALLS[rid] = ("unavailable", None, [])
-                        break
-                    time.sleep(30*(attempt+1))
+            render(folder, lines)
+            CALLS[rid] = ("ready", folder, [v[0] for v in lines])
+        except Exception as exc:
+            logging.warning("Race audio %s: %s %s", rid, type(exc).__name__, getattr(exc, "code", 0))
+            CALLS[rid] = ("unavailable", None, [])
         finally:
             JOBS.task_done()
 
@@ -116,6 +133,9 @@ def after_save(stories, initial=False):
             digest = hashlib.sha256(json.dumps([MODEL, rid, lines]).encode()).hexdigest()
             folder = CACHE / digest
             if initial and race.get("day") != latest and not folder.exists():
+                continue
+            if initial and all((folder / f"{i}.wav").is_file() for i in range(len(lines))):
+                CALLS[rid] = ("ready", folder, [v[0] for v in lines])
                 continue
             CALLS[rid] = ("pending", None, [])
             JOBS.put((rid, folder, lines))

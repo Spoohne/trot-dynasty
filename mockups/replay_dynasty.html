@@ -5274,11 +5274,35 @@ const moving=[]
  dots.frustumCulled=false
  const tour=document.createElement('button');tour.textContent='Venue tour';nav.insertBefore(tour,get('big'))
  let touring=false;window.tourClock=0
+ // Give the stand, crowd and tote their own holds. Keep the moving gate at racing speed.
+ const standsEnd=5.25,crowdEnd=8.5,boardEnd=13
+ const approach=5.8, extra=boardEnd-approach
+ window.tourDuration=15+extra
+ window.setTourTime=elapsed=>{
+  window.tourElapsed=elapsed
+  window.tourClock=elapsed<standsEnd?2.3*elapsed/standsEnd:
+   elapsed<crowdEnd?2.3+1.3*(elapsed-standsEnd)/(crowdEnd-standsEnd):
+   elapsed<boardEnd?3.6+2.2*(elapsed-crowdEnd)/(boardEnd-crowdEnd):elapsed-extra
+ }
 
  const tourName=tour.textContent
  window.exitTour=()=>{touring=false;window.tourLive=false;tour.classList.remove('sel');tour.textContent=tourName}
- const stage=play=>{choose('tv');jump(0);touring=true;window.tourClock=0;window.tourLive=true;tour.classList.add('sel');tour.textContent='Skip intro';camRevision++;playback(play)}
- tour.onclick=()=>{if(!touring)return stage(true);window.exitTour();jump(0);camRevision++}
+ const stage=play=>{choose('tv');jump(0);touring=true;window.setTourTime(0);window.tourLive=true;tour.classList.add('sel');camRevision++;playback(play)}
+ tour.onclick=()=>stage(true)
+ let tap
+ cv.addEventListener('pointerdown',e=>{
+  tap=touring&&e.isPrimary&&e.button===0?[e.pointerId,e.clientX,e.clientY,e.timeStamp]:null
+ })
+ cv.addEventListener('pointercancel',()=>tap=null)
+ cv.addEventListener('pointerup',e=>{
+  const start=tap;tap=null
+  if(!touring||!start||start[0]!==e.pointerId||e.timeStamp-start[3]>500||Math.hypot(e.clientX-start[1],e.clientY-start[2])>10)return
+  // Land behind the moving gate with the field card clear. A second tap never jumps forward.
+  if(window.tourElapsed<window.tourDuration-4.4){
+   jump(0);window.setTourTime(window.tourDuration-4.4);camRevision++
+  }
+  playback(true)
+ })
  get('reset').onclick=()=>stage(false)
  get('tv').onclick=()=>{if(tRace===0&&!touring)stage(running);else if(!touring)choose('tv')}
  raceBtn.onclick=()=>{if(tRace>=END)return stage(true);playback(!running)}
@@ -5307,7 +5331,7 @@ const moving=[]
     cam.position.copy(eye);cam.lookAt(aim);cam.fov=2*Math.atan(width*.5/cam.aspect)*180/Math.PI;cam.updateProjectionMatrix()
    }else{raceLens(0,st);inside=false}
   }
-  moving.forEach(fn=>fn(t));inner.visible=!inside;outer.visible=inside||touring||onAir==='Head on'
+  moving.forEach(fn=>fn(touring?window.tourElapsed:t));inner.visible=!inside;outer.visible=inside||touring||onAir==='Head on'
   grounds.visible=!inside
   if(outer.visible){
    for(let i=0;i<14;i++){
@@ -5505,7 +5529,7 @@ function liveGraphics(st,order,t){
  const ranked=done?finishOrder:atGate?st:order
  top4(ranked,atGate,done);tvNode('rest').lastChild.textContent=atGate?'POSTS':done?'WIN ›':'LEAD ›'
  drawMap(st)
- tvNode('clk').textContent=window.tourLive?'−'+(15-window.tourClock).toFixed(1):RACE.fmt(Math.min(RACE.FIN,t))
+ tvNode('clk').textContent=window.tourLive?'−'+(window.tourDuration-window.tourElapsed).toFixed(1):RACE.fmt(Math.min(RACE.FIN,t))
  tvNode('rt').textContent=angleTxt.textContent
  const cap=tvNode('cap'),line=raceCall(t,ranked)
  if(cap.textContent!==line)cap.textContent=line
@@ -5687,7 +5711,7 @@ const nightShow=(()=>{
  if(t<RACE.FIN)photoChoice=true;paintSheet(t>=END&&photoChoice&&!skip?'photo':pin||auto&&!skip?t>=RACE.FIN?'result':'field':'')
 
  if(!running||roll< -15||roll>=END||document.hidden){cut();return}
- const at=roll<0?roll+15:roll<RACE.FIN?15+roll*112/RACE.FIN:wireHold?127+shutter:129.35+t-RACE.FIN
+ const at=window.tourLive?(141+window.tourElapsed-window.tourDuration+15)%141:roll<RACE.FIN?15+roll*112/RACE.FIN:wireHold?127+shutter:129.35+t-RACE.FIN
  
  const rate=wireHold?1:speed*((roll>=(RACE.FIN-1.1)&&roll<RACE.FIN||roll>=RACE.FIN&&roll<(RACE.FIN+.6))?2.5:1)
  function sync(player,on){
@@ -5709,7 +5733,7 @@ function raceTick(now){if(STUDIO)return;
  if(!ready||document.hidden)return
  const dt=lastRace?Math.max(0,(now-lastRace)*.001):0;lastRace=now
  if(!hasInit){hasInit=true;window.revise=true;introT=INTRO;runT=RUNUP}
- const priorTime=tRace;if(truckMode&&running&&tRace>5.4)window.stopTruckView();if(running&&window.tourLive){window.tourClock+=dt*speed;if(window.tourClock>=15){tRace=window.tourClock-15;window.exitTour()}}else if(running&&!wireHold)tRace=Math.min(END,tRace+dt*speed*(view==="tv"&&tRace>=(RACE.FIN-1.1)&&tRace<(RACE.FIN+.6)?.4:1))
+ const priorTime=tRace;if(truckMode&&running&&tRace>5.4)window.stopTruckView();if(running&&window.tourLive){window.setTourTime(window.tourElapsed+dt*speed);if(window.tourElapsed>=window.tourDuration){tRace=window.tourElapsed-window.tourDuration;window.exitTour()}}else if(running&&!wireHold)tRace=Math.min(END,tRace+dt*speed*(view==="tv"&&tRace>=(RACE.FIN-1.1)&&tRace<(RACE.FIN+.6)?.4:1))
  if(priorTime<RACE.FIN&&tRace>=RACE.FIN&&!portrait){wireHold=true;tRace=RACE.FIN;shutter=0;choose("tv")}if(faceCam&&tRace>=113)jump(99+(tRace-113));if(portrait&&!faceCam&&tRace>=75)jump(63+(tRace-75));if(previewDrive&&tRace>=79.5)jump(59.5+(tRace-79.5));if(tRace>=END)playback(false)
  const stamp=[camRevision,gradeId,window.trackFinish.value,window.oldReach,tRace,focusHorse,view,cv.clientWidth,cv.clientHeight].join('/');if(!running&&window.lastView===stamp)return;window.lastPaint=now;window.lastView=stamp;window.rollTime=window.tourLive?window.tourClock-15:tRace;let st=lineup(window.rollTime)
  cam.aspect=cv.clientWidth/cv.clientHeight
@@ -5726,7 +5750,7 @@ function raceTick(now){if(STUDIO)return;
  let t=tRace
  clockLabel.textContent=(focusHorse<0?'One mile · '+(t===0?'Ten across':t>=RACE.FIN?'Finish':'Running order'):'#'+(focusHorse+1)+'  '+names[focusHorse])+'   ·   '+Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0')
  order.forEach((o,i)=>picks[o.i].style.order=i)
- seekBar.value=tRace;showDeck(order,t);if(window.tourLive){angleTxt.textContent=window.tourClock<3.6?terrace:window.tourClock<5.8?'Infield live':window.tourClock<9?'On the move': 'Behind the gate';get('liveTime').textContent='GATE −'+(15-window.tourClock).toFixed(1);clockLabel.textContent='Rolling start · Ten across'}
+ seekBar.value=tRace;showDeck(order,t);if(window.tourLive){angleTxt.textContent=window.tourClock<3.6?terrace:window.tourClock<5.8?'Infield live':window.tourClock<9?'On the move': 'Behind the gate';get('liveTime').textContent='GATE −'+(window.tourDuration-window.tourElapsed).toFixed(1);clockLabel.textContent='Rolling start · '+fieldSize+' across'}
  liveGraphics(st,order,t);trackNames(st,order);nightShow(t);window.fieldCheck=st.map(h=>[h.i,h.d,h.o]);window.tenReady=true
 }
 requestAnimationFrame(raceTick)
