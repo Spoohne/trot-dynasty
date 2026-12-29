@@ -1,4 +1,4 @@
-"""Saved player races only. One serial worker, no network or audio I/O on the game thread."""
+"""Player trophy races only. One serial worker, no network or audio I/O on the game thread."""
 import base64
 import hashlib
 import json
@@ -129,6 +129,8 @@ def after_save(stories, initial=False):
         try:
             if not 4 <= len(race["horses"]) <= 10:
                 continue
+            if not initial and not race.get("trophy_race"):
+                continue
             lines = script(race)
             digest = hashlib.sha256(json.dumps([MODEL, rid, lines]).encode()).hexdigest()
             folder = CACHE / digest
@@ -136,6 +138,9 @@ def after_save(stories, initial=False):
                 continue
             if initial and all((folder / f"{i}.wav").is_file() for i in range(len(lines))):
                 CALLS[rid] = ("ready", folder, [v[0] for v in lines])
+                continue
+            # Completed calls from ordinary races stay playable, but never request new clips for them.
+            if not race.get("trophy_race"):
                 continue
             CALLS[rid] = ("pending", None, [])
             JOBS.put((rid, folder, lines))

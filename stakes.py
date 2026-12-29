@@ -231,6 +231,7 @@ def run_today(day, horses):
         import story as _story
         c.STORIES[rid] = dict(_story.build(order, "mile", passing=True), id=rid, name=s.name, purse=s.purse, day=day, venue="Harness Park", passing=True,
                               sponsor=getattr(s, "sponsor", None))   # stakes nights are the flagship's; a sponsored stake carries its barn into the replay
+        c.STORIES[rid]["trophy_race"] = s.kind not in LEGS
         c.STORIES[rid]["player_start"] = any(h.owner in c.HUMAN for h in order)
         c.tells(c.STORIES[rid], order)
         c.drove(order, c.STORIES[rid]["horses"], c.year_of(day))
