@@ -592,8 +592,10 @@ def tick():
         o = before[h.id][1]
         if h.owner != o:
             events[o].append(f"{h.name} {getattr(h, 'gone', 'left the barn')}")
-        elif h.earnings > before[h.id][0] and (h.last[2] == 1 or h.last[4] >= 10_000):
-            events[o].append(f"{h.name} {'won' if h.last[2] == 1 else 'ran ' + str(h.last[2])} for ${h.last[4]:,.0f} in the {h.last[0]}")
+        elif h.earnings > before[h.id][0]:
+            r = h.last if isinstance(h.last, tuple) and len(h.last) >= 5 else None
+            if r and (r[2] == 1 or r[4] >= 10_000):
+                events[o].append(f"{h.name} {'won' if r[2] == 1 else 'ran ' + str(r[2])} for ${r[4]:,.0f} in the {r[0]}")
     for o, ev in events.items():
         if G["day"] % c.YEAR == 0:
             ev.append("New year: the yearlings are on the board")
